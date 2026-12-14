@@ -1,0 +1,104 @@
+{
+ "experiment": "MS1",
+ "segments": 1535,
+ "reads": 1252,
+ "single_steps": 1072,
+ "mres_switches": 55,
+ "current_writes": 7,
+ "duration_min": 52.98557560665548,
+ "parts_min": {
+  "1": 21.8675365605337,
+  "2": 31.118039046121037
+ },
+ "watchdog_min": 58.28415,
+ "dropped": [],
+ "blocks_min": {
+  "S1": 0.0682,
+  "R1": 2.646466666666667,
+  "D": 2.793566666666667,
+  "L": 6.487183704139999,
+  "A_P2": 3.6725250000000047,
+  "B_P2": 2.4699138020833327,
+  "C_P2": 3.7296807209773855,
+  "HOLD": 0.0,
+  "S2": 0.0677,
+  "A_P1": 4.337806250000006,
+  "B_P1": 2.4699138020833327,
+  "C_P1": 3.7296807209773855,
+  "R2": 1.98001875,
+  "A_P3": 3.7542437500000085,
+  "B_P3": 2.4699138020833327,
+  "C_P3": 3.729680720977389,
+  "E": 5.9326145833333275,
+  "R3": 2.646466666666667
+ },
+ "reads_by_block": {
+  "R1": 4,
+  "D": 34,
+  "L": 80,
+  "A_P2": 132,
+  "B_P2": 84,
+  "C_P2": 145,
+  "A_P1": 132,
+  "B_P1": 84,
+  "C_P1": 145,
+  "R2": 4,
+  "A_P3": 132,
+  "B_P3": 84,
+  "C_P3": 145,
+  "E": 43,
+  "R3": 4
+ },
+ "positions": {
+  "P1": {
+   "u": 512336,
+   "u_minus_p2_mod_1024": 336,
+   "mscnt_sigma_plus": 344,
+   "mscnt_sigma_minus": 696,
+   "phase_cycles_sigma_plus": 0.3359375
+  },
+  "P2": {
+   "u": 1536000,
+   "u_minus_p2_mod_1024": 0,
+   "mscnt_sigma_plus": 8,
+   "mscnt_sigma_minus": 8,
+   "phase_cycles_sigma_plus": 0.0078125
+  },
+  "P3": {
+   "u": 2560688,
+   "u_minus_p2_mod_1024": 688,
+   "mscnt_sigma_plus": 696,
+   "mscnt_sigma_minus": 344,
+   "phase_cycles_sigma_plus": 0.6796875
+  }
+ },
+ "currents_mA": {
+  "7": 265.2,
+  "9": 331.5,
+  "11": 397.7
+ },
+ "fastest_step_rate_hz": 25600.0,
+ "slowest_step_rate_hz": 3200.0,
+ "ram_records_bytes": 55260,
+ "config_sha256": "4b01b300d6fddf746e918cf76e750cf6e3853874c72e02ca7377287892d62b9b",
+ "table_sha256": "273c90e61e00db7272f390abef6fc3e793f87e93b6c516aca9ac8cad2bb70e7c",
+ "checks": {
+  "all_travel_divisible_at_mres_in_force": true,
+  "single_steps_are_one_driver_step": true,
+  "every_mres_switch_on_the_target_grid_for_both_dir_senses": true,
+  "reference_switches_on_full_steps": true,
+  "approach_sides_match_direction": true,
+  "saturating_moves_25um_then_6800ms_dwell": true,
+  "inside_soft_limits": true,
+  "test_positions_inside_constrained_span": true,
+  "max_step_rate_within_bench": true,
+  "currents_at_or_below_cs_max": true,
+  "current_order_as_specified": true,
+  "session_ends_at_run_current": true,
+  "p2_on_the_electrical_grid": true,
+  "single_step_dwell_covers_read": true,
+  "each_part_inside_capture": true,
+  "session_inside_limit": true,
+  "segment_count_under_2000": true
+ }
+}

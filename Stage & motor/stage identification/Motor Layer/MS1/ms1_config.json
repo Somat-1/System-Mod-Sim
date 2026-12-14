@@ -1,0 +1,103 @@
+{
+  "experiment": "MS1",
+  "title": "motor layer in the stage: microstep staircases, stroke ladder, creep, current swap",
+  "_note": "Instruction file motor_stage_test_instructions.md (C.3 gaps). 2 mm lead stage, flexure NOT installed. Every position is in 1/256 counts (1 mm = 25600); a target is legal at MRES 1/m only if the travel divides by 256/m counts. Built by ms1_make_table.py, checked again from the written files by check_ms1_sequence.py.",
+
+  "lead_mm": 2.0,
+  "steps_per_rev": 200,
+  "ustep_per_mm": 25600,
+  "motor_cycle_u": 1024,
+  "electrical_cycle_um": 40.0,
+
+  "driver": {
+    "r_sense_ohm": 0.10,
+    "vsense": 1,
+    "cs_run": 11,
+    "cs_max": 11,
+    "iholddelay": 0,
+    "tpowerdown": 0,
+    "tpwmthrs": 0,
+    "tcoolthrs": 0,
+    "coolconf": 0,
+    "gconf": "0x000001C4",
+    "chopconf_1_256": "0x00028055",
+    "ioin_version": "0x21",
+    "_gconf_note": "GCONF 0x1C4 = en_spreadCycle (bit 2), pdn_disable (6), mstep_reg_select (7), multistep_filt (8); I_scale_analog (0) = 0, internal_Rsense (1) = 0, shaft (3) = 0. The value the E5/F0b_pt2 sessions read back.",
+    "_chopconf_note": "CHOPCONF 0x00028055 = toff 5, hstrt 5, hend 0, tbl 24 clk, vsense 1 (bit 17), MRES 1/256, intpol 0 (bit 28). The chopper of the E5/F0b_pt2 sessions, written whole so nothing depends on library defaults.",
+    "_current_note": "I_rms = (CS+1)/32 * 0.180 V / (R_sense + 0.02 ohm) / sqrt 2 with vsense = 1: CS 11 = 398 mA, CS 9 = 331 mA, CS 7 = 265 mA. IHOLD_IRUN is write-only on the TMC2209; a write is read back as IFCNT + 1 and DRV_STATUS.CS_ACTUAL = CS (IHOLD = IRUN, so CS_ACTUAL equals it at rest and in motion)."
+  },
+
+  "p_mm": {"P1": 20.0, "P2": 60.0, "P3": 100.0},
+  "p_offset_sixteenths": {"P1": 21, "P2": 0, "P3": 43},
+  "park": "P2",
+  "mscnt_at_p2": 8,
+  "_phase_note": "Section 3 wants P2 on the electrical grid (phase 0) and MRES changes only where they leave MSCNT alone. The TMC2209 holds MSCNT at step/2 + k*step at a coarse MRES (rerun log: 283 -> 280 at 1/16, -> 284 at 1/32, -> 282 at 1/64), so no MSCNT is on the 1/16 and the 1/64 grids at once, and the full-step positions of the homing frame sit at an arbitrary MSCNT (283 at 60 mm in the rerun). The firmware therefore shifts the frame once after centring, by up to 20 um, so that MSCNT = 8 at P2: the 1/16 grid point at the start of the electrical cycle. Every 1/16 switch then sits at P2 + 16k counts (full-step positions of the frame, as before) and every 1/64 switch at P2 + 2 + 4k counts. Both land on a grid point, so MSCNT does not move across any switch, whichever way DIR maps onto MSCNT.",
+  "b_start_offset_u": 2,
+
+  "soft_min_mm": 2.0,
+  "soft_max_mm": 120.695,
+  "constrained_span_mm": [5.0, 110.0],
+
+  "transit_mm_s": 1.0,
+  "accel_mm_s2": 40.0,
+  "max_step_rate_hz": 51200,
+  "rmt_max_period_us": 30000,
+  "seg_overhead_ms": 6.0,
+  "setmres_ms": 30.0,
+  "setcur_ms": 30.0,
+  "_overhead_note": "Per-segment UART overhead (MSCNT and DRV_STATUS reads). The F0b_pt2 rerun ran 5.1 s over plan in 1149 segments, 4.4 ms each; MS1 reads MSCNT twice per check, so 6 ms is planned.",
+
+  "sat_um": 25.0,
+  "sat_dwell_ms": 6800,
+  "single_step_dwell_ms": 1500,
+  "single_step_read_ms": [1000, 1500],
+  "stroke_settle_ms": 2000,
+  "stroke_read_ms": 500,
+  "stroke_guard_ms": 300,
+
+  "sync_mm": 1.0,
+  "sync_dwell_ms": 1000,
+
+  "reference_mm": [15.0, 105.0],
+  "reference_mres": 16,
+  "reference_speed_mm_s": 2.0,
+  "reference_overrun_mm": 3.0,
+  "reference_settle_ms": 2000,
+  "reference_read_ms": 500,
+  "reference_guard_ms": 300,
+
+  "d_steps": 8,
+  "d_dwell_ms": 6800,
+  "d_reads_ms": [[1000, 1500], [6300, 6800]],
+
+  "l_strokes_steps": [1, 2, 4, 8, 16, 32, 64, 128, 256, 512],
+  "l_halves": ["reversal", "continuation"],
+
+  "a_mres": 256,
+  "a_after_reversal": 40,
+  "a_one_way": 24,
+  "b_mres": 64,
+  "b_after_reversal": 20,
+  "b_one_way": 20,
+  "c_mres": 16,
+  "c_steps": 72,
+
+  "e_cs_order": [11, 7, 9, 11, 7, 9],
+  "e_cycles": 3,
+  "e_wait_ms": 10000,
+  "e_restore_cs": 11,
+  "e_restore_wait_ms": 2000,
+
+  "split": true,
+  "_split_note": "TwinCAT records at most 60 min. Part 1 = R1, D, L, A/B/C at P2; HOLD at P2 until the operator presses n (watchdog paused); part 2 = A/B/C at P1, R2, A/B/C at P3, E, R3. Each part starts with a 1 mm sync excursion that both interferometer channels see.",
+
+  "session_limit_min": 60.0,
+  "part_limit_min": 55.0,
+  "watchdog_margin": 0.10,
+  "drop_order": ["B@P3", "B@P1", "L_continuation"],
+  "drop": [],
+  "_drop_note": "Section 4: if the session runs over session_limit_min, the builder drops these in order until it fits; 'drop' lists any forced by hand.",
+
+  "warmup_min_required": 120,
+  "dry_hold_ms": 10000
+}
