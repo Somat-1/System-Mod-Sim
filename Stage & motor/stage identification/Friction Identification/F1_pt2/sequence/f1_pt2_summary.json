@@ -1,0 +1,89 @@
+{
+ "segments": 766,
+ "duration_min": 51.51594261727093,
+ "r2_included": false,
+ "gate_min": 52.0,
+ "margin_to_gate_min": 0.48405738272906973,
+ "provisional": false,
+ "turn_pauses_s": [
+  0.5,
+  1.0,
+  1.5,
+  2.0,
+  2.5,
+  3.0,
+  3.5
+ ],
+ "s90_um": 7.534,
+ "d_min_um": 0.0021,
+ "strokes_usteps": [
+  4,
+  10,
+  20,
+  38,
+  58,
+  96,
+  136,
+  192,
+  290,
+  386,
+  578,
+  964,
+  2560,
+  25600,
+  76800
+ ],
+ "groups_min": {
+  "R1": 2.72,
+  "A": 13.84674161783855,
+  "B": 19.815604563885472,
+  "C": 13.088074951171894,
+  "R3": 2.045521484375013
+ },
+ "sub_blocks_min": {
+  "R1.R": 2.72,
+  "A.V": 4.023908333333333,
+  "A.P": 8.671796744791667,
+  "A.M": 1.1510365397135502,
+  "B.V": 3.174096484375004,
+  "B.P": 8.671796744791603,
+  "B.M": 1.1510365397135387,
+  "B.S": 2.6661409809027723,
+  "B.Q": 4.1525338141025525,
+  "C.V": 3.2652416666666797,
+  "C.P": 8.67179674479167,
+  "C.M": 1.1510365397135425,
+  "R3.R": 2.045521484375013
+ },
+ "segment_types_min": {
+  "dwell": 16.81666666666667,
+  "mark": 0.06666666666666667,
+  "move": 8.2457526041667,
+  "ramp": 25.88685667977089,
+  "step": 0.5
+ },
+ "segment_type_counts": {
+  "dwell": 362,
+  "mark": 8,
+  "move": 44,
+  "ramp": 334,
+  "step": 18
+ },
+ "slowest_ramp_hz": 2.5,
+ "fastest_ramp_hz": 19200.0,
+ "checks": {
+  "positions_on_electrical_grid": true,
+  "positions_inside_constrained_span": true,
+  "inside_soft_limits": true,
+  "under_driver_limit": true,
+  "loops_under_rate_cap": true,
+  "strokes_even_usteps": true,
+  "strokes_monotonic": true,
+  "strokes_above_5_dmin": true,
+  "inside_gate": true,
+  "inside_watchdog": true,
+  "inside_scope_record": true
+ },
+ "config_sha256": "0fb01bbc6f16f6ac2983f2aa63a86aa2fd079dc2f63d02392993cad87556509c",
+ "table_sha256": "9fb038259ac27c1ee0a3a28bb222106bfe2473d794327f07a3ffa26417824d75"
+}

@@ -1,0 +1,166 @@
+{
+  "experiment": "F1_pt2",
+  "title": "reversal-amplitude sweep, rerun on the F0b scales with stroke-dependent settling",
+  "f0b_dependent": {
+    "s90_um": 7.534,
+    "d_min_um": 0.0021,
+    "note": "measured in F0b (analysis/f0b/f0b_summary.json); not provisional"
+  },
+  "beta_0_um": 2.3,
+  "ustep_um": 0.0390625,
+  "electrical_cycle_um": 40.0,
+  "positions_mm": {
+    "A": 25.0,
+    "B": 60.0,
+    "C": 100.48
+  },
+  "reference_mm": [
+    15.0,
+    105.0
+  ],
+  "travel_mm": 122.79,
+  "constrained_span_mm": [
+    5.0,
+    110.0
+  ],
+  "features_mm": {
+    "screw feature": [
+      72.0,
+      80.0
+    ],
+    "reversal bump": [
+      95.0,
+      95.0
+    ]
+  },
+  "transit_mm_s": 1.0,
+  "accel_mm_s2": 40.0,
+  "wipe_mm": 3.0,
+  "settle_s": 2.0,
+  "reference_stop_s": 2.5,
+  "v_ramp_um": 100.0,
+  "v_slow_factor_of_s90": 2.0,
+  "v_slow_um_s": 0.5,
+  "v_fast_um_s": 2.0,
+  "p_stroke_factors": [
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    0.7,
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    5.0
+  ],
+  "p_anchor_strokes_um": [
+    100.0,
+    1000.0,
+    3000.0
+  ],
+  "p_cycles": 2,
+  "p_half_cycle_s": 4.0,
+  "p_rate_cap_um_s": 750.0,
+  "step_segment_max_usteps": 5,
+  "step_dwell_s": 0.5,
+  "m_outer_factor": 3.0,
+  "m_inner_factor": 0.3,
+  "m_repeats": 2,
+  "q_half_cycle_s": [
+    4.0,
+    1.3,
+    12.0,
+    4.0
+  ],
+  "q_cycles": 3,
+  "gate_min": 52.0,
+  "watchdog_min": 58.0,
+  "scope_record_min": 60.0,
+  "colors": {
+    "V": "#2b3640",
+    "P": "#1a6478",
+    "M": "#c48a33",
+    "Q": "#b5473a",
+    "R": "#73578f",
+    "setup": "#b8bec2"
+  },
+  "p_decreasing_at_B": false,
+  "turn_pause": {
+    "note": "Pause after every loop half-cycle, from the move length. F1 rejected 330 of 448 turning points at 0.5 s (slope < 20 nm/s and sd < 50 nm over the last 0.3 s, 50 ms guard). The envelope is the upper error bar of F1 Fig. b (mean |slope| over 0.15-0.45 s against stroke), made monotone; the creep is taken as logarithmic, x = c ln t, which fits Fig. a (+100 nm by 0.15 s, 156 nm/s over 0.15-0.45 s). The pause is the shortest step_s multiple whose final window slope is below target_nm_s.",
+    "envelope_um_nm_s": [
+      [
+        0.156,
+        10
+      ],
+      [
+        0.31,
+        27
+      ],
+      [
+        0.62,
+        27
+      ],
+      [
+        0.94,
+        36
+      ],
+      [
+        1.5,
+        50
+      ],
+      [
+        2.1,
+        59
+      ],
+      [
+        3.0,
+        72
+      ],
+      [
+        4.5,
+        98
+      ],
+      [
+        6.0,
+        98
+      ],
+      [
+        9.0,
+        120
+      ],
+      [
+        15.0,
+        153
+      ],
+      [
+        100.0,
+        153
+      ]
+    ],
+    "measured_window_s": [
+      0.15,
+      0.45
+    ],
+    "window_s": 0.3,
+    "guard_s": 0.05,
+    "target_nm_s": 13.0,
+    "min_s": 0.5,
+    "max_s": 4.0,
+    "step_s": 0.5
+  },
+  "settle_probe": {
+    "note": "Long holds after reversal moves at x_B, to measure the creep curve the pause rule assumes, out to hold_s, at strokes spanning the P grid and the 1 mm anchor.",
+    "strokes_um": [
+      1.5,
+      7.5,
+      37.5,
+      1000.0
+    ],
+    "hold_s": 15.0,
+    "repeats": 1
+  },
+  "budget_note": "Longer pauses put the full F1 design at 66.7 min. To fit the 52 min gate: 2 loop cycles per stroke (was 3), the virgin slow ramp at 0.5 um/s (was 0.25; F0b found no resolvable speed effect), one settle-probe repeat, no decreasing pass at B, and R2 dropped by the gate rule."
+}
