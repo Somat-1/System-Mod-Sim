@@ -22,10 +22,10 @@ written builders agreeing is the check that the grid in f2_config.json was
 read the same way twice -- including the shuffled trial order, which each
 builder derives from the logged seed with its own copy of the generator.
 
-THE POST-DWELL RAMP IS PROVISIONAL. Its length is 2*s90, and s90 comes from
-F0b. Until F0b is processed, f2_config.json carries the procedure's
-placeholder defaults (s90 = 3 um, d_min = 5 nm). F2 is also conditional:
-the full version is justified only if F0b's dwell probe exceeded 3*d_min.
+The post-dwell ramp is 2*s90 long, with s90 and d_min from F0b. Every
+post-ramp and reference stop is a settle to 6.0 s, a record to 6.5 s and a
+0.3 s guard, as in F0b_pt2; the 0.5 s settle before the dwell is unchanged,
+because the rest time is the variable.
 """
 from __future__ import annotations
 
@@ -171,6 +171,7 @@ def reference_block(p: Plan, name: str, ref_um: float) -> None:
             p.move("ref", r, vt, ref_um, "from below" if side < 0 else "from above")
             p.hold("ref", c["reference_settle_s"], ref_um, "stop settle")
             p.hold("ref", c["reference_record_s"], ref_um, "stop record")
+            p.hold("ref", c["guard_s"], ref_um, "stop guard")
 
 
 def ramp_um(c: dict) -> float:
@@ -209,7 +210,9 @@ def trial(p: Plan, xp_um: float, td: float, mode: str, number: int, rep: int) ->
     p.ramp(xp_um + direction * span, c["ramp_rate_um_s"], xp_um,
            f"t{number} post-dwell ramp {'down' if direction < 0 else 'up'}",
            "reversal" if mode == "R" else "continuation")
-    p.hold("hold", c["post_ramp_hold_s"], xp_um, f"t{number} hold")
+    p.hold("hold", c["post_ramp_settle_s"], xp_um, f"t{number} hold settle")
+    p.hold("hold", c["post_ramp_record_s"], xp_um, f"t{number} hold record")
+    p.hold("hold", c["guard_s"], xp_um, f"t{number} hold guard")
 
 
 def build(c: dict, blocks: list, references: bool) -> Plan:
@@ -360,7 +363,7 @@ def summarise(p: Plan, variant: str, blocks: list, order: list, ok: dict) -> dic
         "duration_min": p.now / 60.0,
         "gate_min": p.c["gate_min"],
         "margin_to_gate_min": p.c["gate_min"] - p.now / 60.0,
-        "provisional": True,
+        "provisional": p.c["f0b_dependent"]["dwell_probe_delta_um"] is None,
         "s90_um": p.c["f0b_dependent"]["s90_um"],
         "d_min_um": p.c["f0b_dependent"]["d_min_um"],
         "ramp_um": ramp_um(p.c),
@@ -426,7 +429,8 @@ def main() -> int:
           f"longest dwell {summary['longest_dwell_s']:g} s")
     print(f"  post-dwell ramp {summary['ramp_um']:.4f} um "
           f"({summary['ramp_usteps']} usteps) at {c['ramp_rate_um_s']:g} um/s, "
-          f"PROVISIONAL from s90={summary['s90_um']:g} um")
+          + ("PROVISIONAL" if summary["provisional"] else "from F0b")
+          + f": s90={summary['s90_um']:g} um")
     print(f"  seed {c['shuffle_seed']}, log10(T_d) vs session time: "
           + ", ".join(f"{b} r={v:+.3f}"
                       for b, v in summary["dwell_time_correlation"].items()))

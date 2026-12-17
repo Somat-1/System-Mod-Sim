@@ -2,28 +2,53 @@
 
 F2 asks whether the time the stage rests before a move changes how that move
 starts. Each trial is the same preparation — a 3 mm wipe from below — then a
-rest of T_d, then a 6 µm ramp either against the wipe (mode R, a reversal) or
+rest of T_d, then a 2·s₉₀ = 15 µm ramp either against the wipe (mode R, a reversal) or
 with it (mode C, a continuation). The dwell is the variable; everything else
 is held fixed. The procedure is
 [`F2_dwell_procedure.md`](F2_dwell_procedure.md).
 
-**Status: sequence generated, overview figure rendered, command table and
-firmware written. There is no data yet; the companion plots of procedure §9
-are not rendered.**
+**Status: revised after F0b and F0b_pt2 (13 Nov). Table regenerated, the
+checker passes 44/44, the firmware compiles. Not run.**
 
-Two things are still open, and both are recorded in the artefacts rather than
-assumed away:
+## Revision after F0b and F0b_pt2
 
-- **F2 is conditional.** The full grid is justified only if F0b's dwell probe
-  (1 s vs 60 s) exceeded 3·d_min. F0b has not been run, so
-  `f2_config.json` carries `dwell_probe_delta_um: null` and the full variant
-  is generated on the procedure's defaults. `check_f2_sequence.py` turns that
-  into a real check as soon as the number exists: fill it in and the checker
-  insists the variant matches it.
-- **The post-dwell ramp is provisional.** It is 2·s₉₀ long, and s₉₀ comes
-  from F0b; the placeholder is 3 µm, so the ramp is 154 µsteps = 6.0156 µm.
-  The generated header sets `CFG_PROVISIONAL = 1` and the firmware says so at
-  boot. Replace `s90_um` and `d_min_um`, rerun both builders, reflash.
+The first version was generated on 10 Nov, before F0b had run, with the
+procedure's placeholder scales and none of the fixes that F1 and F0b_pt2
+needed on the bench.
+
+| | First version (10 Nov) | Now | Why |
+|---|---|---|---|
+| Centring after homing | step past 120.695 mm faulted in **either** direction | only a step **further out** faults | homing leaves the stage at ≈ 122.7 mm; the first move back to x_B was rejected, as in the first F1 attempt. Same fix as F0b, F1, F0b_pt2; a failed centring now prints `# ERR,reason=centre_failed` |
+| s₉₀, d_min | 3 µm, 5 nm (placeholders) | **7.534 µm, 2.1 nm** | `analysis/f0b/f0b_summary.json` |
+| Post-dwell ramp | 154 µsteps = 6.02 µm at 0.5 µm/s, 12.0 s | **386 µsteps = 15.08 µm at 1.0 µm/s, 15.1 s** | 2·s₉₀ with F0b's s₉₀; see below for the rate |
+| Post-ramp hold | 2.0 s, ending where the next run-up starts | **settle to 6.0 s → MARK 6.0–6.5 s → 0.3 s guard** | as F0b_pt2: one settled, sync-marked reading per trial, and a motionless guard against clock-rate error before the next move |
+| Reference stops | 2.0 s settle + 0.5 s mark | **6.0 s + 0.5 s + 0.3 s guard** | same windows as F0b_pt2's R1/R3 |
+| Pre-dwell settle | 0.5 s | **0.5 s, unchanged** | see below |
+| Variant rule | full only if probe > 3·d_min (signed) | full if the probe showed an effect, reduced if it **excluded** one, either if inconclusive | F0b gave −40 ± 66 nm: not significant, but its scatter is twenty times 3·d_min, so it decides nothing. **Full** is configured |
+| Provisional flag | 1 | **0** | set only while no probe result is entered |
+
+**Why the pre-dwell settle is not lengthened.** In F0b_pt2 the fix was to
+read the settled value at 6.0–6.5 s. In F2 the time at rest *is* the
+variable: total rest is settle + T_d, so a 6 s settle would make the 0.1 s
+and 0.5 s dwells into 6.1 s and 6.5 s rests and remove the short end of the
+grid. The 0.5 s settle stays, and the lesson of F0b_pt2's W1 is applied in
+the analysis instead: the 0.2 s datum window of §6.1 (0.3–0.5 s after the
+stop) is still creeping at ≈ 100–150 nm/s, so it is a reference, never a
+screened reading. The creep fit of §6.2 should take its origin at the stop
+instant (start of the settle segment).
+
+**Why 1 µm/s.** At the procedure's 0.5 µm/s the 15 µm ramp takes 30 s, and
+the full session comes to ≈ 59 min, over the 52 min gate. At 1 µm/s
+(25.6 Hz, still the timed single-pulse path) it is 48.9 min. F0b's rate-lag
+deficit of 3.4 ms gives 3.4 nm of lag at 1 µm/s, against 1.7 nm at
+0.5 µm/s; both are under 3·d_min = 6.3 nm.
+
+**Clock alignment in the analysis.** The guard keeps the settled windows
+clear of the next move, but the ramp start matters as well: a 30 ms
+misalignment is 30 nm of travel at 1 µm/s. Either fit a clock rate as well as
+an offset (as recommended for F0b_pt2), or re-anchor each trial on its own
+wipe stop, a sharp edge at most 0.5 s + T_d before the ramp, so that only
+≤ 300 s of drift is left to accumulate.
 
 ## Files
 
@@ -56,22 +81,27 @@ python f2_make_table.py     --variant reduced
 python render_f2_sequence.py --variant reduced
 ```
 
-## Plan with the default values
+## Plan
 
-**278 segments, 41 trials, 42.93 min**, of which **21.6 min is spent at
-rest**. The gate is 52 min, so there are 9.1 minutes of margin.
+**368 segments, 41 trials, 48.86 min**, of which **21.6 min is spent at
+rest**. The gate is 52 min, so there are 3.1 minutes of margin.
 
 | Block | Position | Contents | Time |
 |---|---|---|---|
-| R1 | — | reference pair, 15 / 105 mm, both directions | 2.72 min |
-| B | 60 mm | 34 trials: R and C × T_d = 0.1, 0.5, 2, 10, 30, 120 s, 3 repetitions (120 s: 2) | 24.67 min |
-| A | 25 mm | 6 trials: R only × T_d = 0.5, 10, 120 s, 2 repetitions | 6.99 min |
-| L | 60 mm | one 300 s dwell, mode R | 5.83 min |
-| R3 | — | reference pair | 2.72 min |
+| R1 | — | reference pair, 15 / 105 mm, both directions | 3.01 min |
+| B | 60 mm | 34 trials: R and C × T_d = 0.1, 0.5, 2, 10, 30, 120 s, 3 repetitions (120 s: 2) | 29.12 min |
+| A | 25 mm | 6 trials: R only × T_d = 0.5, 10, 120 s, 2 repetitions | 7.77 min |
+| L | 60 mm | one 300 s dwell, mode R | 5.96 min |
+| R3 | — | reference pair | 3.01 min |
 
-Time by what it is spent on: 21.61 min dwelling, 8.22 min on the post-dwell
-ramps, 5.44 min on the reference pairs, 3.98 min wiping, 1.97 min in transit,
-1.37 min holding after the ramps, 0.34 min settling.
+Time by what it is spent on: 21.61 min dwelling, 10.30 min on the
+post-dwell ramps, 6.01 min on the reference pairs, 4.65 min in the post-ramp
+holds, 3.98 min wiping, 1.97 min in transit, 0.34 min settling. The overhead
+is 31.1 s per trial. The shuffle is unchanged (same seed); log₁₀(T_d) against
+start time is −0.162 at B and +0.157 at A.
+
+The comparison with §4.2 below is of the **first version** (42.93 min), which
+had 6 µm ramps at 0.5 µm/s and 2 s holds.
 
 ### Against the estimates in procedure §4.2
 
@@ -132,7 +162,7 @@ Where it departs from §8, and why:
   dwells are invisible because they *are* short — and (b) carries the grid.
 
 `--variant reduced` renders the §4.3 session to
-`rendered/f2_sequence_reduced.png` (8 trials, 80 segments, 14.0 min).
+`rendered/f2_sequence_reduced.png` (8 trials, 104 segments, 15.6 min).
 
 ## What is checked, and where
 
@@ -154,7 +184,9 @@ differs between them. Three layers check this, and each can fail on its own:
    every (T_d, mode) present the planned number of times and exactly once per
    repetition, the order actually shuffled, the dwell grid whole in
    milliseconds, the directions correct, the header matching the table row for
-   row, and the session inside the gate. It reports **40/40** and returns a
+   row, and the session inside the gate. It reports **44/44** (the four new ones: one
+   settled window per trial, every window 6.0–6.5 s from the stop, a guard
+   after every window, the pre-dwell settle unchanged) and returns a
    non-zero exit status otherwise.
 
 `f2_make_table.py` additionally cross-checks itself against
@@ -196,11 +228,11 @@ question for the R1/R3 pair, not a dwell question.
   0.5 s + T_d, identical in every trial. For the creep fit of §6.2 the stop
   instant is the **start of the settle segment**, which the firmware log
   timestamps; the 0.2 s datum window of §6.1 sits inside that settle.
-- **Ramp rounding.** 2·s₉₀ = 6 µm becomes 154 µsteps = 6.0156 µm, symmetric
+- **Ramp rounding.** 2·s₉₀ = 15.068 µm becomes 386 µsteps = 15.078 µm, symmetric
   in the sense that mode R and mode C use the same length in opposite
-  directions. At 0.5 µm/s that is 12.80 Hz and 12.03 s.
+  directions. At 1.0 µm/s that is 25.60 Hz and 15.08 s.
 - **The slow path carries the data.** Every measurement ramp in F2 is at
-  12.8 Hz, below the ~33 Hz floor where one period still fits an RMT symbol,
+  25.6 Hz, below the ~33 Hz floor where one period still fits an RMT symbol,
   so all 41 ramps run on the timed single-pulse path. F0b and F1 both use it,
   F1 down to 2 Hz.
 - **The motor is never released between trials.** IRUN = IHOLD,
@@ -232,10 +264,11 @@ record.
 
 ## Running the session
 
-> **Provisional and conditional.** Re-run `f2_make_table.py` after F0b is
-> processed and reflash before treating an F2 run as final. If F0b's dwell
-> probe came out below 3·d_min, run `--variant reduced` instead: it bounds
-> the effect in 14 min and can be appended to another session.
+> **Full variant, from F0b's scales.** The F0b dwell probe was
+> inconclusive (−40 ± 66 nm), which permits either variant. To run the
+> reduced one instead (15.6 min with the reference pairs, as revised), set
+> `"variant": "reduced"` in `f2_config.json`, rerun both builders and
+> reflash.
 
 Preconditions the firmware prints at boot and expects to be true: E0 warm-up
 complete, IDS recording at 1 kHz with a scope record of at least 60 min, F0b

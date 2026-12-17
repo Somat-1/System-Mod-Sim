@@ -195,6 +195,41 @@ def main() -> int:
               if r["kind"] == "measure"),
           f"{summary['ramp_rate_hz']:.2f} Hz < {RMT_MIN_RATE_HZ:.2f} Hz")
 
+    # -- settled windows and guards (the F0b_pt2 revision) ----------------
+    motion = ("move", "ramp", "step")
+    marks = [r for r in rows if r["seg"] == "mark"]
+    windows_ok, guards_ok = True, True
+    for m in marks:
+        stop = max((r for r in rows[:m["row"]] if r["seg"] in motion),
+                   key=lambda r: r["row"])
+        hold = m["kind"] == "hold"
+        settle = c["post_ramp_settle_s"] if hold else c["reference_settle_s"]
+        record = c["post_ramp_record_s"] if hold else c["reference_record_s"]
+        if (abs(m["t0_s"] - stop["t1_s"] - settle) > 2e-3
+                or abs(m["t1_s"] - stop["t1_s"] - settle - record) > 2e-3
+                or any(r["u_target"] != stop["u_target"]
+                       for r in rows[stop["row"] + 1:m["row"] + 1])):
+            windows_ok = False
+        nxt = rows[m["row"] + 1] if m["row"] + 1 < len(rows) else None
+        if (nxt is None or nxt["seg"] != "dwell"
+                or abs(nxt["dwell_s"] - c["guard_s"]) > 1e-9
+                or nxt["u_target"] != m["u_target"]):
+            guards_ok = False
+    trial_marks = sum(m["kind"] == "hold" for m in marks)
+    check("one_settled_window_per_trial", trial_marks == summary["trials"],
+          f"{trial_marks} post-ramp marks, {len(marks) - trial_marks} reference marks")
+    check("settled_windows_from_last_edge", windows_ok and bool(marks),
+          f"post-ramp {c['post_ramp_settle_s']:g}-"
+          f"{c['post_ramp_settle_s'] + c['post_ramp_record_s']:g} s, reference "
+          f"{c['reference_settle_s']:g}-"
+          f"{c['reference_settle_s'] + c['reference_record_s']:g} s after the stop")
+    check("guard_after_every_window", guards_ok,
+          f"{c['guard_s'] * 1000:.0f} ms motionless before the next move")
+    check("pre_dwell_settle_unchanged",
+          all(abs(r["dwell_s"] - c["pre_dwell_settle_s"]) < 1e-9
+              for r in rows if r["kind"] == "settle"),
+          f"{c['pre_dwell_settle_s']:g} s: the rest time is the variable")
+
     # -- 5.4 duration and recording ---------------------------------------
     duration_min = rows[-1]["t1_s"] / 60.0
     check("inside_gate", duration_min <= c["gate_min"],
@@ -271,9 +306,19 @@ def main() -> int:
                      f"yet; running '{variant}' on the procedure's defaults")
         results["variant_justified_by_f0b"] = True
     else:
-        want = "full" if probe > threshold else "reduced"
-        check("variant_justified_by_f0b", variant == want,
-              f"probe {probe:g} um vs 3*d_min {threshold:g} um -> {want}")
+        # Full if the probe showed an effect, reduced if it excluded one,
+        # either if its scatter does neither.
+        sd = c["f0b_dependent"].get("dwell_probe_sd_um") or 0.0
+        if c["f0b_dependent"]["dwell_probe_significant"] and abs(probe) > threshold:
+            allowed, verdict = {"full"}, "effect shown"
+        elif abs(probe) + 2.0 * sd <= threshold:
+            allowed, verdict = {"reduced"}, "effect excluded"
+        else:
+            allowed, verdict = {"full", "reduced"}, "inconclusive"
+        check("variant_justified_by_f0b", variant in allowed,
+              f"probe {probe * 1000:+.0f} +/- {sd * 1000:.0f} nm vs 3*d_min "
+              f"{threshold * 1000:.1f} nm: {verdict}, "
+              + " or ".join(sorted(allowed)) + " allowed")
 
     bad = [k for k, v in results.items() if not v]
     print(f"F2 pre-run check ({variant}): {len(results) - len(bad)}/{len(results)} "

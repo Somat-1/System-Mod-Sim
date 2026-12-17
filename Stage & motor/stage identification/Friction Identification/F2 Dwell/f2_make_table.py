@@ -20,12 +20,16 @@ second, separately written copy of the seeded shuffle. The result is
 cross-checked against sequence/f2_plan_summary.json when that file exists:
 segment count, duration, per-block times and the trial order must agree.
 
-THE POST-DWELL RAMP IS PROVISIONAL. Its length is 2*s90, and s90 comes from
-F0b, which is not processed yet; f2_config.json carries the procedure's
-placeholder defaults (s90 = 3 um, d_min = 5 nm) and the header records
-provisional=1. F2 is also conditional: the full version is justified only
-if F0b's dwell probe (1 s vs 60 s) exceeded 3*d_min. Re-run this script
-after F0b and reflash.
+The post-dwell ramp is 2*s90 long, with s90 and d_min from F0b. The table
+is provisional (header provisional=1) only while f2_config.json carries no
+F0b dwell-probe result. F2 is conditional on that probe: 'full' is required
+if it showed an effect above 3*d_min, 'reduced' is enough if it excluded
+one, and either is allowed if it did neither.
+
+Every post-ramp stop and every reference stop is a settle to 6.0 s from the
+last step edge, a MARK to 6.5 s (the settled reading) and a 0.3 s guard, as
+in F0b_pt2. The 0.5 s settle before the dwell is not changed: the rest time
+is the variable.
 """
 from __future__ import annotations
 
@@ -232,10 +236,12 @@ def reference_block(s: Session, name: str) -> None:
                     f"{mm:.0f} mm " + ("up" if side < 0 else "down") + " settle")
             s.mark(c["reference_record_s"],
                    f"{mm:.0f} mm " + ("up" if side < 0 else "down"))
+            s.dwell(c["guard_s"], f"{mm:.0f} mm guard")
 
 
 def trial(s: Session, xp: int, td: float, mode: str, number: int, rep: int) -> None:
-    """wipe from below -> 0.5 s settle -> dwell T_d -> 6 um ramp -> 2 s hold."""
+    """wipe from below -> 0.5 s settle -> dwell T_d -> 2*s90 ramp -> settle,
+    settled MARK, guard."""
     c = s.c
     s.sub, s.trial, s.rep, s.td = mode, number, rep, td
     label = f"t{number} r{rep} Td={td:g}s {mode}"
@@ -250,7 +256,9 @@ def trial(s: Session, xp: int, td: float, mode: str, number: int, rep: int) -> N
            label + (" post-dwell ramp down (reversal)" if direction < 0
                     else " post-dwell ramp up (continuation)"))
     s.kind = "hold"
-    s.dwell(c["post_ramp_hold_s"], label + " hold")
+    s.dwell(c["post_ramp_settle_s"], label + " hold settle")
+    s.mark(c["post_ramp_record_s"], label + " hold MARK (settled reading)")
+    s.dwell(c["guard_s"], label + " hold guard")
 
 
 def blocks_of(c: dict, variant: str) -> tuple[list, bool]:
@@ -363,6 +371,25 @@ def cross_check_plan(s: Session, order: list) -> dict:
     }
 
 
+def settled_windows(rows: list[Row], c: dict) -> bool:
+    """Every MARK follows a full settle after a stop and is followed by a
+    motionless guard, so its window is 6.0-6.5 s from the last step edge."""
+    marks = [r for r in rows if r.seg == "mark"]
+    for m in marks:
+        settle, guard = rows[m.row - 1], rows[m.row + 1] if m.row + 1 < len(rows) else None
+        stop = rows[m.row - 2]
+        settle_s = c["post_ramp_settle_s"] if m.kind == "hold" else c["reference_settle_s"]
+        record_s = c["post_ramp_record_s"] if m.kind == "hold" else c["reference_record_s"]
+        if not (settle.seg == "dwell" and abs(settle.dwell_s - settle_s) < 1e-9
+                and stop.seg in ("move", "ramp")
+                and abs(m.dwell_s - record_s) < 1e-9
+                and guard is not None and guard.seg == "dwell"
+                and abs(guard.dwell_s - c["guard_s"]) < 1e-9
+                and settle.u_target == m.u_target == guard.u_target == stop.u_target):
+            return False
+    return len(marks) > 0
+
+
 def checks(s: Session, blocks: list, order: list) -> dict:
     c = s.c
     u_min, u_max = s.u_of_mm(SOFT_MIN_MM), s.u_of_mm(SOFT_MAX_MM)
@@ -397,12 +424,17 @@ def checks(s: Session, blocks: list, order: list) -> dict:
         "gate_plus_longest_dwell_inside_record": (
             c["gate_min"] + longest_s / 60.0 <= c["scope_record_min"]),
         "inside_scope_record": s.t / 60.0 <= c["scope_record_min"],
+        "settled_windows": settled_windows(s.rows, c),
     }
     out.update(cross_check_plan(s, order))
     return out
 
 
 # -- summary and writers --------------------------------------------------
+def provisional(c: dict) -> bool:
+    return c["f0b_dependent"]["dwell_probe_delta_um"] is None
+
+
 def summarise(s: Session, variant: str, order: list, ok: dict) -> dict:
     by_block, by_kind, by_seg = {}, {}, {}
     for r in s.rows:
@@ -419,12 +451,18 @@ def summarise(s: Session, variant: str, order: list, ok: dict) -> dict:
         "duration_min": s.t / 60.0,
         "gate_min": s.c["gate_min"],
         "margin_to_gate_min": s.c["gate_min"] - s.t / 60.0,
-        "provisional": True,
+        "provisional": provisional(s.c),
         "conditional_on_f0b_dwell_probe": {
             "delta_um": s.c["f0b_dependent"]["dwell_probe_delta_um"],
             "threshold_um": 3.0 * s.c["f0b_dependent"]["d_min_um"],
+            "sd_um": s.c["f0b_dependent"].get("dwell_probe_sd_um"),
             "significant": s.c["f0b_dependent"]["dwell_probe_significant"],
         },
+        "post_ramp_window_s": [s.c["post_ramp_settle_s"],
+                               s.c["post_ramp_settle_s"] + s.c["post_ramp_record_s"]],
+        "reference_window_s": [s.c["reference_settle_s"],
+                               s.c["reference_settle_s"] + s.c["reference_record_s"]],
+        "guard_s": s.c["guard_s"],
         "s90_um": s.c["f0b_dependent"]["s90_um"],
         "d_min_um": s.c["f0b_dependent"]["d_min_um"],
         "ramp_usteps": n,
@@ -509,12 +547,11 @@ def write_header(path: Path, c: dict, s: Session, variant: str, order: list,
     out = [
         "/* GENERATED by f2_make_table.py. Do not edit by hand.",
         " *",
-        " * PROVISIONAL: the post-dwell ramp is 2*s90 long, built from the",
-        f" * placeholder s90 = {c['f0b_dependent']['s90_um']} um and "
-        f"d_min = {c['f0b_dependent']['d_min_um']} um in f2_config.json.",
-        " * F2 is also CONDITIONAL: the full grid is justified only if F0b's",
-        " * dwell probe (1 s vs 60 s) exceeded 3*d_min; otherwise run the",
-        " * reduced variant. Re-run f2_make_table.py after F0b and reflash. */",
+        " * The post-dwell ramp is 2*s90 long, from"
+        f" s90 = {c['f0b_dependent']['s90_um']} um and",
+        f" * d_min = {c['f0b_dependent']['d_min_um']} um in f2_config.json"
+        + (" (PROVISIONAL: F0b dwell probe not entered). */" if provisional(c)
+           else f"; F0b dwell probe {c['f0b_dependent']['dwell_probe_delta_um']:g} um. */"),
         "#pragma once",
         "#include <stdint.h>",
         "",
@@ -522,7 +559,7 @@ def write_header(path: Path, c: dict, s: Session, variant: str, order: list,
         f'constexpr char CFG_TABLE_HASH[] = "{table_hash}";',
         'constexpr char CFG_EXPERIMENT[] = "F2_dwell";',
         f'constexpr char CFG_VARIANT[] = "{variant}";',
-        "constexpr uint8_t CFG_PROVISIONAL = 1;",
+        f"constexpr uint8_t CFG_PROVISIONAL = {int(provisional(c))};",
         f"constexpr double CFG_S90_UM = {c['f0b_dependent']['s90_um']:.6f};",
         f"constexpr double CFG_D_MIN_UM = {c['f0b_dependent']['d_min_um']:.6f};",
         f"constexpr double CFG_LEAD_MM = {LEAD_MM:.6f};",
@@ -565,8 +602,11 @@ def write_header(path: Path, c: dict, s: Session, variant: str, order: list,
         f"{s.rate_of_um_s(c['ramp_rate_um_s']):.6f};",
         f"constexpr uint32_t CFG_PRE_DWELL_SETTLE_MS = "
         f"{round(c['pre_dwell_settle_s'] * 1000)}UL;",
-        f"constexpr uint32_t CFG_POST_RAMP_HOLD_MS = "
-        f"{round(c['post_ramp_hold_s'] * 1000)}UL;",
+        f"constexpr uint32_t CFG_POST_RAMP_SETTLE_MS = "
+        f"{round(c['post_ramp_settle_s'] * 1000)}UL;",
+        f"constexpr uint32_t CFG_POST_RAMP_RECORD_MS = "
+        f"{round(c['post_ramp_record_s'] * 1000)}UL;",
+        f"constexpr uint32_t CFG_GUARD_MS = {round(c['guard_s'] * 1000)}UL;",
         "",
         "enum F2SegType : uint8_t { F2_MOVE = 0, F2_RAMP = 1, F2_STEP = 2,",
         "                           F2_DWELL = 3, F2_MARK = 4 };",
@@ -660,7 +700,8 @@ def main() -> int:
                       for b, v in summary["dwell_time_correlation"].items()))
     print(f"  {ramps} post-dwell ramps and {dwells} dwells re-checked from the "
           f"table alone")
-    print(f"  PROVISIONAL from s90={summary['s90_um']:g} um; F0b dwell probe "
+    print(f"  {'PROVISIONAL' if summary['provisional'] else 'final'} from "
+          f"s90={summary['s90_um']:g} um; F0b dwell probe "
           + ("not processed yet" if probe is None else f"delta={probe:g} um")
           + f", threshold 3*d_min="
             f"{summary['conditional_on_f0b_dwell_probe']['threshold_um']:g} um")

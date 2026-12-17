@@ -2,14 +2,16 @@
   "experiment": "F2",
   "title": "dwell (frictional ageing and creep)",
   "variant": "full",
-  "_variant_note": "'full' is procedure 4.1 (B, A, L); 'reduced' is procedure 4.3. F2 is conditional: run 'full' only if F0b's dwell probe (1 s vs 60 s) exceeded 3*d_min. Override on the command line with --variant.",
+  "_variant_note": "'full' is procedure 4.1 (B, A, L); 'reduced' is procedure 4.3. F2 is conditional on F0b's dwell probe: 'full' is required if the probe showed an effect above 3*d_min, 'reduced' is enough if it excluded one (|delta| + 2 sd <= 3*d_min), and either is allowed if it did neither. Override on the command line with --variant.",
 
   "f0b_dependent": {
-    "s90_um": 3.0,
-    "d_min_um": 0.005,
-    "dwell_probe_delta_um": null,
-    "dwell_probe_significant": null,
-    "note": "placeholder defaults from the procedure; F0b is not processed yet. dwell_probe_delta_um is the 1 s vs 60 s difference measured by F0b's D block; it decides full vs reduced against 3*d_min. Replace all three, then rerun both builders and reflash."
+    "s90_um": 7.534,
+    "d_min_um": 0.0021,
+    "dwell_probe_delta_um": -0.0401,
+    "dwell_probe_sd_um": 0.0664,
+    "dwell_probe_significant": false,
+    "source": "analysis/f0b/f0b_summary.json (F0b run of 10 Nov): s90_um, d_min_um, dwell_delta_nm, dwell_within_sd_nm, dwell_significant",
+    "note": "F0b's 1 s vs 60 s probe came out -40 +/- 66 nm: not significant, but its scatter is twenty times 3*d_min = 6.3 nm, so it neither shows nor excludes an effect at the level F2 asks about. The checker reads that as inconclusive, which permits either variant; 'full' is configured because only the full grid can bound the effect near 3*d_min."
   },
 
   "beta_0_um": 1.757,
@@ -25,12 +27,17 @@
   "accel_mm_s2": 40.0,
   "wipe_mm": 3.0,
   "pre_dwell_settle_s": 0.5,
-  "post_ramp_hold_s": 2.0,
-  "reference_settle_s": 2.0,
+  "_pre_dwell_note": "Stays 0.5 s (procedure section 3): the rest time is the variable, so a longer settle would turn the 0.1 s and 0.5 s dwells into multi-second rests. The settle is the start of the creep record, not a settled window; it is never screened.",
+  "post_ramp_settle_s": 6.0,
+  "post_ramp_record_s": 0.5,
+  "reference_settle_s": 6.0,
   "reference_record_s": 0.5,
+  "guard_s": 0.3,
+  "_window_note": "As F0b_pt2: after every post-ramp stop and every reference stop the settled reading is a MARK at 6.0-6.5 s from the last step edge, followed by a 0.3 s guard in which nothing moves. Under log creep the slope at 6.0-6.5 s is 2.8 times smaller than at 2.0-2.5 s, and the guard absorbs clock-rate error of the single-offset scope/ESP alignment before the next run-up.",
 
   "ramp_factor_of_s90": 2.0,
-  "ramp_rate_um_s": 0.5,
+  "ramp_rate_um_s": 1.0,
+  "_ramp_note": "2*s90 is now 15.08 um. At the procedure's 0.5 um/s that is a 30 s ramp per trial and the full session does not fit the 52 min gate; at 1.0 um/s (25.6 Hz, still the timed single-pulse path) it does. F0b's rate-lag deficit is 3.4 ms, i.e. 3.4 nm of lag at 1 um/s against 1.7 nm at 0.5 um/s, both below 3*d_min.",
 
   "blocks": [
     {"name": "B", "position": "B", "modes": ["R", "C"], "shuffle": true,

@@ -349,7 +349,8 @@ def panel_anatomy(ax, c, short_td, long_td) -> None:
     ax.text(.78, base - .44,
             f"{span:.1f} µm at {c['ramp_rate_um_s']:g} µm/s, {ramp_s:.0f} s",
             fontsize=7, color=MUTED, ha="center", va="top")
-    ax.text(1.70, base - .44, f"hold {c['post_ramp_hold_s']:g} s",
+    ax.text(1.70, base - .44,
+            f"hold {c['post_ramp_settle_s'] + c['post_ramp_record_s'] + c['guard_s']:g} s",
             fontsize=7, color=MUTED, ha="left", va="top")
 
     # What each part is for, bracketed under the whole panel.
@@ -392,9 +393,10 @@ def caption(fig, c, summary, short_td, long_td) -> None:
         "band the dwell range expected in service. (c) Anatomy of one trial per mode, "
         f"aligned at the end of the dwell, with the dwell drawn at {short_td:g} s and "
         f"{long_td:g} s: creep is measured during the dwell, the friction response during "
-        "the ramp. The ramp length is 2s₉₀ and is provisional — placeholder defaults "
-        f"s₉₀ = {f0b['s90_um']:g} µm and d_min = {f0b['d_min_um'] * 1000:g} nm until F0b "
-        f"is processed. {summary['trials']} trials, {summary['segments']} segments, "
+        "the ramp, and the settled reading 6.0–6.5 s after the ramp stops, before a "
+        f"{c['guard_s'] * 1000:.0f} ms guard. The ramp length is 2s₉₀ with "
+        f"s₉₀ = {f0b['s90_um']:g} µm from F0b. "
+        f"{summary['trials']} trials, {summary['segments']} segments, "
         f"{summary['duration_min']:.1f} min of a {c['gate_min']:.0f} min gate, "
         f"{summary['dwelling_min']:.1f} min of it at rest."
     )

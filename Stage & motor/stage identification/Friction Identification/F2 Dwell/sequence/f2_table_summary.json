@@ -1,25 +1,35 @@
 {
  "variant": "full",
- "segments": 278,
+ "segments": 368,
  "trials": 41,
- "duration_min": 42.93002807291666,
+ "duration_min": 48.864645989583394,
  "gate_min": 52.0,
- "margin_to_gate_min": 9.069971927083337,
- "provisional": true,
+ "margin_to_gate_min": 3.1353540104166058,
+ "provisional": false,
  "conditional_on_f0b_dwell_probe": {
-  "delta_um": null,
-  "threshold_um": 0.015,
-  "significant": null
+  "delta_um": -0.0401,
+  "threshold_um": 0.0063,
+  "sd_um": 0.0664,
+  "significant": false
  },
- "s90_um": 3.0,
- "d_min_um": 0.005,
- "ramp_usteps": 154,
- "ramp_um": 6.015625,
- "ramp_rate_hz": 12.8,
- "ramp_seconds": 12.0312625,
+ "post_ramp_window_s": [
+  6.0,
+  6.5
+ ],
+ "reference_window_s": [
+  6.0,
+  6.5
+ ],
+ "guard_s": 0.3,
+ "s90_um": 7.534,
+ "d_min_um": 0.0021,
+ "ramp_usteps": 386,
+ "ramp_um": 15.078125,
+ "ramp_rate_hz": 25.6,
+ "ramp_seconds": 15.07815,
  "shuffle_seed": 20261110,
  "dwelling_min": 21.61,
- "trial_overhead_s": 23.23921219512194,
+ "trial_overhead_s": 31.085215548780543,
  "longest_dwell_s": 300.0,
  "dwell_times_s": [
   0.1,
@@ -31,30 +41,30 @@
   300.0
  ],
  "blocks_min": {
-  "R1": 2.72,
-  "B": 24.672815677083324,
-  "A": 6.990858020833328,
-  "L": 5.826454635416667,
-  "R3": 2.719899739583343
+  "R1": 3.006666666666667,
+  "B": 29.119536302083354,
+  "A": 7.774640520833346,
+  "L": 5.957387135416669,
+  "R3": 3.0064153645833587
  },
  "kinds_min": {
-  "transit": 1.9679166666666623,
-  "setup": 3.982515625000019,
+  "transit": 1.967916666666666,
+  "setup": 3.981911458333367,
   "settle": 0.3416666666666667,
-  "dwell": 21.609999999999992,
-  "measure": 8.221362708333313,
-  "hold": 1.3666666666666667,
-  "ref": 5.4398997395833435
+  "dwell": 21.609999999999996,
+  "measure": 10.303402500000011,
+  "hold": 4.646666666666659,
+  "ref": 6.013082031250025
  },
  "segment_types_min": {
-  "dwell": 23.58499999999999,
-  "mark": 0.06666666666666667,
-  "move": 11.056998697916692,
-  "ramp": 8.221362708333313
+  "dwell": 27.09666666666667,
+  "mark": 0.4083333333333333,
+  "move": 11.05624348958338,
+  "ramp": 10.303402500000011
  },
  "segment_type_counts": {
-  "dwell": 131,
-  "mark": 8,
+  "dwell": 180,
+  "mark": 49,
   "move": 98,
   "ramp": 41
  },
@@ -77,8 +87,8 @@
   "L.300s.R": 1
  },
  "dwell_time_correlation": {
-  "B": -0.1652497585084519,
-  "A": 0.1317032626300022
+  "B": -0.1616473747079497,
+  "A": 0.156554609463094
  },
  "checks": {
   "positions_on_electrical_grid": true,
@@ -96,6 +106,7 @@
   "inside_gate": true,
   "gate_plus_longest_dwell_inside_record": true,
   "inside_scope_record": true,
+  "settled_windows": true,
   "plan_summary_present": true,
   "plan_variant_matches": true,
   "plan_segments_match": true,
@@ -108,7 +119,7 @@
  "ramps_checked": 41,
  "dwells_checked": 41,
  "references_included": true,
- "config_sha256": "f0c341580975926fa1b95c2cbfe9f1489925888de583b821219464596077fa2a",
- "table_sha256": "0c1da0ab641e7dd4733c9ffd3efb77439a72e4ef314a3ef853b6f10390420ef3",
- "trial_order_sha256": "e27c18d1ee2f873ce532cf335c33e68a29659a53d474e4458de9fdb9376de58a"
+ "config_sha256": "18cd24bcbf3ab02c6a473c4c287441bff39a1b3118ba040c4435201b34a33c34",
+ "table_sha256": "3d2dc5711e3ffc411ceeb8c15937921036e04a1c9c7992431b411d3068f16b17",
+ "trial_order_sha256": "2421302ef0679db32499ed38e74f185c2744277624d820e6fd1f5e83b85435bd"
 }

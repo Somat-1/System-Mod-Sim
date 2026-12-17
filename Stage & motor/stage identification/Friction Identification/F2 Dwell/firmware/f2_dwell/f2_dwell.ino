@@ -33,15 +33,13 @@
  *
  * Rates at or above ~33 Hz use the buffered RMT path; below that one period
  * will not fit in an RMT symbol, so pulses go out one at a time against a
- * micros() deadline.  F2's post-dwell ramp is 12.8 Hz, so every measurement
+ * micros() deadline.  F2's post-dwell ramp is 25.6 Hz, so every measurement
  * ramp in this session runs on the timed path.
  *
- * PROVISIONAL TABLE.  The post-dwell ramp is 2*s90 long and s90 comes from
- * F0b.  Until F0b is processed, f2_config.h is generated from the
- * procedure's placeholder defaults and CFG_PROVISIONAL is 1.  F2 is also
- * conditional: the full grid is justified only if F0b's dwell probe (1 s vs
- * 60 s) exceeded 3*d_min, otherwise the reduced variant is the one to run.
- * Re-run f2_make_table.py after F0b and reflash.
+ * The post-dwell ramp is 2*s90 long, with s90 from F0b.  CFG_PROVISIONAL is
+ * 1 only while f2_config.json has no F0b dwell-probe result.  After every
+ * post-ramp stop and every reference stop the table holds a settle to 6.0 s
+ * from the last step edge, a MARK to 6.5 s and a 0.3 s guard, as F0b_pt2.
  *
  * MRES is 1/256 for the whole session and is never changed.  During the run
  * all timing is retained in RAM; UART output resumes only after SEQ_DONE.
@@ -234,7 +232,10 @@ bool stepAllowed(bool positive, uint32_t count, bool seeking) {
     return false;
   }
   const int32_t next = positionU + (positive ? (int32_t)count : -(int32_t)count);
-  if (!seeking && (next > CFG_SOFT_MAX_U || next < CFG_SOFT_MIN_U)) {
+  // Homing leaves the stage on the positive switch, outside the soft window,
+  // so only a step that goes further out is a fault.
+  if (!seeking && ((positive && next > CFG_SOFT_MAX_U) ||
+                   (!positive && next < CFG_SOFT_MIN_U))) {
     unsafeFault = true;
     return false;
   }
@@ -404,8 +405,11 @@ bool homeAndCentre() {
   }
   positionArmed = true;
   const int32_t pre = CFG_PARK_U - ustepsOf(3.0);
-  if (!travelTo(pre, TRANSIT_RATE_HZ) || !travelTo(CFG_PARK_U, TRANSIT_RATE_HZ))
+  if (!travelTo(pre, TRANSIT_RATE_HZ) || !travelTo(CFG_PARK_U, TRANSIT_RATE_HZ)) {
+    Serial.printf("# ERR,reason=centre_failed,x_mm=%.4f,unsafe=%u\n",
+                  mmOf(positionU), unsafeFault);
     return false;
+  }
   centreMscnt = (uint16_t)driver.MSCNT();
   homePhaseValid = true;
   Serial.printf("# CENTRED,x_usteps=%ld,x_mm=%.6f,MSCNT=%u,"
@@ -550,12 +554,15 @@ void printHeader() {
                 CFG_HOLD_CURRENT_MA, runIrun, runIhold, CFG_V_MM_S,
                 CFG_A_MM_S2, USTEP_PER_MM, RMT_MIN_RATE_HZ,
                 CFG_AQUADB_CLOCK_NS);
-  Serial.printf("# DWELL_PLAN,seed=%llu,settle_ms=%lu,hold_ms=%lu,"
+  Serial.printf("# DWELL_PLAN,seed=%llu,settle_ms=%lu,hold_settle_ms=%lu,"
+                "hold_mark_ms=%lu,guard_ms=%lu,"
                 "longest_dwell_ms=%lu,tolerance_ms=%lu,ramp_usteps=%lu,"
                 "ramp_rate_hz=%.3f\n",
                 (unsigned long long)CFG_SHUFFLE_SEED,
                 (unsigned long)CFG_PRE_DWELL_SETTLE_MS,
-                (unsigned long)CFG_POST_RAMP_HOLD_MS,
+                (unsigned long)CFG_POST_RAMP_SETTLE_MS,
+                (unsigned long)CFG_POST_RAMP_RECORD_MS,
+                (unsigned long)CFG_GUARD_MS,
                 (unsigned long)CFG_LONGEST_DWELL_MS,
                 (unsigned long)CFG_DWELL_TOL_MS,
                 (unsigned long)CFG_RAMP_USTEPS, CFG_RAMP_RATE_HZ);
