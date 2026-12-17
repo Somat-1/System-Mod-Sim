@@ -1,8 +1,12 @@
 # longterm_v2 - autonomous long-term slope campaign after CAL 0
 
 Firmware for the ESP32-S3 + TMC2209 stage controller. It runs the long-term program that follows
-the CAL 0 calibration of 17 Dec 2026, with the model v2 correction table compiled in. One START
-and one CONFIRM_REGISTRATION are needed; after that it runs on its own for 17 days (51 cycles).
+the CAL 0 calibration of 17 Dec 2026, with the model v2 correction table compiled in. Only the
+wall clock is needed (SETTIME, sent by the logger). With `AUTO_START` and `AUTO_CONFIRM` (both on
+by default since 17 Dec 2026, 12:18) the registration starts by itself 10 s after the clock is
+set, and REG_DONE arms the campaign at once. After that it runs on its own for 17 days (51 cycles).
+Set either constant to `false` in `longterm_v2_fw.cpp` for the manual START / CONFIRM_REGISTRATION
+flow described below.
 
 The running build (longterm_v1) cannot take a plan over the serial port (no `PLAN BEGIN` /
 `START_LONGTERM`). The plan is therefore compiled in and flashed. Flashing reboots the board and
@@ -27,13 +31,21 @@ beta0 -1.757 um, unchanged.
 
 ## What it does
 
-**Registration** (`START`):
+**Registration** (`START`, or by itself with `AUTO_START`):
 1. HOME: both switches.
 2. CENTRE: park at 61.35 mm from below.
 3. WARMUP: 45 min of run-in between 10 and 110 mm at 3 mm/s, ending at the 10 mm end.
 4. Two ISO U runs over the 24 E0 targets: up and down, 2 mm/s, 2.5 s dwell, overruns to 2.000 and 120.500 mm. These log as cycle -1.
 5. PARK, wait 60 s, motor off.
-6. `REG_DONE`. The firmware then waits, motor off, for `CONFIRM_REGISTRATION`.
+6. `REG_DONE`. With `AUTO_CONFIRM` the campaign is armed at once (`EV,CONFIRMED,...,by=auto_confirm`).
+   Without it, the firmware waits, motor off, for `CONFIRM_REGISTRATION`.
+
+AUTO_START details: it runs only in phase NEW, with the clock valid, the board idle and the tables
+and driver OK. A failed registration is retried after 10 min (a fault from it is cleared, as the
+retry re-homes), at most 3 times per boot (`EV,AUTO_START_GAVE_UP`). `ABORT` blocks the automatic
+start until `START` is typed. A reset during the registration sets the phase back to NEW, so the
+registration starts again once the clock is valid (kept across watchdog, panic and brownout resets;
+lost at power-on or a USB reset, which then needs SETTIME).
 
 **Cycle k**, every 8 h at 01:00, 09:00 and 17:00 CET. The first cycle is the first slot at
 least 4 h after REG_DONE; there are 51 cycles (17 days).
@@ -94,7 +106,7 @@ CHOPCONF 0x04028055. At boot `DRIVER_CONFIG ... as_cal0=1` confirms this.
 | `HELLO [boot seq tag]` | replay the log from the RAM ring (the logger does this) |
 | `STATUS`, `PLAN`, `TABLE [ROWS]`, `HELP` | information |
 | `START` | registration; `START NEW` resets the campaign |
-| `CONFIRM_REGISTRATION` | arm the campaign after REG_DONE |
+| `CONFIRM_REGISTRATION` | arm the campaign after REG_DONE (not needed with `AUTO_CONFIRM`) |
 | `DISARM` / `ARM` | pause / resume. A running cycle continues; use `ABORT` to stop it |
 | `ABORT` (or Ctrl+C) | finish the move, park, motor off, disarm |
 | `CLEARFAULT` | clear a fault (after HALT: `CLEARFAULT`, then `ARM`) |

@@ -1,0 +1,66 @@
+2026-12-17 12:18:17.437 # CONTROL,start,port=/dev/cu.usbmodem3101,log=longterm_terminal_20261217_121817.log
+2026-12-17 12:18:17.437 f81b0116e39b7df5a722a7e57a2c2c73aaa42e1,kappa_nm_mm=-17.0304,bow_q_nm_mm2=0.4973,beta0_um=-1.7574,stops=48,kind=C,created=2026-12-17T11:12:12,ok=1
+2026-12-17 12:18:17.437 -54,3,8,TABLE_INFO,utable,crc32=0x334C3E0F,expected=0x334C3E0F,data_crc32=0xEB4E1273,stops=48,kind=U,ok=1
+2026-12-17 12:18:17.437 -222,3,9,EV,DRIVER_CONFIG,why=boot,gconf=0x000001C4,chopconf=0x04028055,drv_status=0x800B0000,mres=16,irun=11,ihold=11,spreadcycle=1,intpol=0,readback_ok=1,as_cal0=1
+2026-12-17 12:18:17.437 -224,3,10,EV,PHASE,from=REG_RUNNING,to=NEW,why=reboot_during_registration
+2026-12-17 12:18:17.437 -227,3,11,EV,READY,driver=1,rmt=1,tables=1,flash=1,wdt=1,phase=NEW,time_valid=0,pos_valid=0,next=SETTIME (registration then starts by itself)
+2026-12-17 12:18:17.437 -227,3,12,PLAN,slots=01:00/09:00/17:00 local,utc_offset_min=60,first_cycle_after_reg_h=4,end_after_days=17,n_cycles=51,clock_ppm=-25.6,skip_if_late_s=120
+2026-12-17 12:18:17.437 -227,3,13,PLAN,registration=HOME CENTRE WARMUP(45 min run-in 10-110 mm 3.0 mm/s) ISO_U ISO_U PARK 60s MOTOR_OFF; then ARMED at once (auto_confirm)
+2026-12-17 12:18:17.437 -227,3,14,PLAN,auto_start=1,auto_confirm=1,auto_start_delay_s=10,auto_start_max=3
+2026-12-17 12:18:17.438 -227,3,15,PLAN,cycle=MOTOR_ON 60s|BLOCK A COLD|BLOCK B COLD|RUNIN 120 min 3.0 mm/s 40 mm/s2 ends at 10 mm|ISO U+C (k even) C+U (k odd) 2.0 mm/s dwell 2.5 s overrun 2.000/120.500 mm|BLOCK WARM A (even) BESP-ROM:esp32s3-20210327
+2026-12-17 12:18:17.438 Build:Mar 27 2021
+2026-12-17 12:18:17.439 rst:0x15 (USB_UART_CHIP_RESET),boot:0xa (SPI_FAST_FLASH_BOOT)
+2026-12-17 12:18:17.440 Saved PC:0x40378ba2
+2026-12-17 12:18:17.441 SPIWP:0xee
+2026-12-17 12:18:17.441 mode:DIO, clock div:1
+2026-12-17 12:18:17.443 load:0x3fce2820,len:0x10cc
+2026-12-17 12:18:17.446 load:0x403c8700,len:0xc2c
+2026-12-17 12:18:17.448 load:0x403cb700,len:0x30b0
+2026-12-17 12:18:17.456 entry 0x403c88b8
+2026-12-17 12:18:17.770 -14,4,1,EV,BOOT,fw=longterm_v2,boot_no=4,tag=9E0C9B3F,reset=OTHER,ring_bytes=2097152,psram=1,ring_ok=1,phase=NEW,time_restored=0,local=-,utc_offset_min=60
+2026-12-17 12:18:17.770 -14,4,2,COLS,STOP,ms,cycle,run,mode,dir,target_id,step_cmd,step_count,mscnt,arrive_ms,leave_ms,mscnt_err,drv_status (ms = ESP32 ms since boot at leave; arrive/leave = wall ms; cycle -1 = registration)
+2026-12-17 12:18:17.770 -15,4,3,COLS,BSTOP,ms,block,type,tag,stop_no,target_mm,dir,step,mscnt,arrive_ms,leave_ms,cycle,mscnt_err,drv_status
+2026-12-17 12:18:17.770 -15,4,4,COLS,STAT,enabled,step_count,MSCNT,CS_ACTUAL,stst,otpw,ot,GSTAT,uv_cp,state,pos_valid,phase,drv_status
+2026-12-17 12:18:17.771 -15,4,5,EV,SETTINGS,lead_mm=2.000,mres=16,v_mm_s=2.000,runin_v_mm_s=3.000,a_mm_s2=40.000,run_ma=400,iso_dwell_ms=2500,block_dwell_ms=8000,datum_mm=61.350,approach_mm=3.000,overrun_mm=2.000..120.500,runin_mm=10.000..110.000
+2026-12-17 12:18:17.771 -54,4,6,EV,FLASH,mounted=1,total_bytes=1441792,free_bytes=1310720,free_pct=90.9
+2026-12-17 12:18:17.771 -54,4,7,TABLE_INFO,ctable_v2,crc32=0xDF2CDF24,expected=0xDF2CDF24,data_crc32=0x38CFE6E1,model_sha256=9dab7fb50374024a8458d0c73f81b0116e39b7df5a722a7e57a2c2c73aaa42e1,kappa_nm_mm=-17.0304,bow_q_nm_mm2=0.4973,beta0_um=-1.7574,stops=48,kind=C,created=2026-12-17T11:12:12,ok=1
+2026-12-17 12:18:17.771 -54,4,8,TABLE_INFO,utable,crc32=0x334C3E0F,expected=0x334C3E0F,data_crc32=0xEB4E1273,stops=48,kind=U,ok=1
+2026-12-17 12:18:17.771 -222,4,9,EV,DRIVER_CONFIG,why=boot,gconf=0x000001C4,chopconf=0x04028055,drv_status=0x800B00C0,mres=16,irun=11,ihold=11,spreadcycle=1,intpol=0,readback_ok=1,as_cal0=1
+2026-12-17 12:18:17.771 -224,4,10,EV,READY,driver=1,rmt=1,tables=1,flash=1,wdt=1,phase=NEW,time_valid=0,pos_valid=0,next=SETTIME (registration then starts by itself)
+2026-12-17 12:18:17.772 -224,4,11,PLAN,slots=01:00/09:00/17:00 local,utc_offset_min=60,first_cycle_after_reg_h=4,end_after_days=17,n_cycles=51,clock_ppm=-25.6,skip_if_late_s=120
+2026-12-17 12:18:17.772 -224,4,12,PLAN,registration=HOME CENTRE WARMUP(45 min run-in 10-110 mm 3.0 mm/s) ISO_U ISO_U PARK 60s MOTOR_OFF; then ARMED at once (auto_confirm)
+2026-12-17 12:18:17.772 -224,4,13,PLAN,auto_start=1,auto_confirm=1,auto_start_delay_s=10,auto_start_max=3
+2026-12-17 12:18:17.772 -224,4,14,PLAN,cycle=MOTOR_ON 60s|BLOCK A COLD|BLOCK B COLD|RUNIN 120 min 3.0 mm/s 40 mm/s2 ends at 10 mm|ISO U+C (k even) C+U (k odd) 2.0 mm/s dwell 2.5 s overrun 2.000/120.500 mm|BLOCK WARM A (even) B (odd)|PARK 60s MOTOR_OFF|COOL +30 +60 +120 +180 min (other same other same)
+2026-12-17 12:18:17.772 -224,4,15,PLAN,block_A=15U 40U 80U 105U 105D 80D 40D 15D 61.35U,block_B=105D 80D 40D 15D 15U 40U 80U 105U 61.35U,v_mm_s=2.0,dwell_s=8.0,repeat_stop=0
+2026-12-17 12:18:17.772 -224,4,16,PLAN,logging=STAT 60s on / 600s off,flash=/log/YYYYMMDD.csv,flash_warn_free_pct=20,fault_policy=motor off at once+rest of cycle skipped+cleared and re-homed at the next slot,halt_after=3,auto_rehome=1,wdt_s=60
+2026-12-17 12:18:17.773 -224,4,17,PLAN,phase=NEW,reg_done=-,first_cycle=-,last_cycle=-,campaign_end=-,next_k=-1,next_cycle=-,next_parity=-,done=0,faulty=0,skipped=0,faulty_in_row=0,time_valid=0
+2026-12-17 12:18:21.344 # >>> SETTIME 1797506301.344 60
+2026-12-17 12:18:21.345 -3800,4,18,CMD,SETTIME 1797506301.344 60
+2026-12-17 12:18:21.346 1797506301344,4,19,EV,SETTIME,epoch_ms=1797506301344,utc_offset_min=60,local=2026-12-17T12:18:21+01:00,offset_ms=0,first=1,since_last_s=0,residual_ppm=0.0,clock_ppm=-25.6,mono_ms=3800
+2026-12-17 12:18:22.794 1797506302792,4,20,STAT,0,98160,328,11,1,0,0,0,0,IDLE_OFF,0,NEW,0x800B00C0
+2026-12-17 12:18:24.371 # >>> PLAN
+2026-12-17 12:18:24.375 1797506304373,4,21,CMD,PLAN
+2026-12-17 12:18:24.375 1797506304373,4,22,PLAN,slots=01:00/09:00/17:00 local,utc_offset_min=60,first_cycle_after_reg_h=4,end_after_days=17,n_cycles=51,clock_ppm=-25.6,skip_if_late_s=120
+2026-12-17 12:18:24.375 1797506304373,4,23,PLAN,registration=HOME CENTRE WARMUP(45 min run-in 10-110 mm 3.0 mm/s) ISO_U ISO_U PARK 60s MOTOR_OFF; then ARMED at once (auto_confirm)
+2026-12-17 12:18:24.376 1797506304373,4,24,PLAN,auto_start=1,auto_confirm=1,auto_start_delay_s=10,auto_start_max=3
+2026-12-17 12:18:24.376 1797506304373,4,25,PLAN,cycle=MOTOR_ON 60s|BLOCK A COLD|BLOCK B COLD|RUNIN 120 min 3.0 mm/s 40 mm/s2 ends at 10 mm|ISO U+C (k even) C+U (k odd) 2.0 mm/s dwell 2.5 s overrun 2.000/120.500 mm|BLOCK WARM A (even) B (odd)|PARK 60s MOTOR_OFF|COOL +30 +60 +120 +180 min (other same other same)
+2026-12-17 12:18:24.376 1797506304373,4,26,PLAN,block_A=15U 40U 80U 105U 105D 80D 40D 15D 61.35U,block_B=105D 80D 40D 15D 15U 40U 80U 105U 61.35U,v_mm_s=2.0,dwell_s=8.0,repeat_stop=0
+2026-12-17 12:18:24.376 1797506304373,4,27,PLAN,logging=STAT 60s on / 600s off,flash=/log/YYYYMMDD.csv,flash_warn_free_pct=20,fault_policy=motor off at once+rest of cycle skipped+cleared and re-homed at the next slot,halt_after=3,auto_rehome=1,wdt_s=60
+2026-12-17 12:18:24.376 1797506304373,4,28,PLAN,phase=NEW,reg_done=-,first_cycle=-,last_cycle=-,campaign_end=-,next_k=-1,next_cycle=-,next_parity=-,done=0,faulty=0,skipped=0,faulty_in_row=0,time_valid=1
+2026-12-17 12:24:09.159 1797506311344,4,29,EV,AUTO_START,try=1,max=3,action=registration
+2026-12-17 12:24:09.166 1797506311365,4,30,EV,PHASE,from=NEW,to=REG_RUNNING,why=start
+2026-12-17 12:24:09.166 1797506311369,4,31,EV,SEQ_BEGIN,REGISTRATION,warmup_min=45,iso_runs=2
+2026-12-17 12:24:09.166 1797506311369,4,32,EV,SEQ_BEGIN,HOME
+2026-12-17 12:24:09.166 1797506311369,4,33,EV,STATE,from=IDLE_OFF,to=HOMING
+2026-12-17 12:24:09.166 1797506311414,4,34,EV,MOTOR_ON,reason=registration,mscnt_before=328,mscnt_after=328,mscnt_at_off=-1,mscnt_expected=-1,step=98160,mm=61.3500,pos_valid=0
+2026-12-17 12:24:09.166 1797506443923,4,35,EV,HOME_END,side=neg,spread_mm=0.0000
+2026-12-17 12:24:09.166 1797506597856,4,36,EV,HOME_END,side=pos,spread_mm=0.0000
+2026-12-17 12:24:09.166 1797506597872,4,37,EV,HOMED,travel_mm=122.7900,soft_mm=2.000..120.790,neg_MSCNT=840,pos_MSCNT=72,travel_vs_cal0_um=0.0
+2026-12-17 12:24:09.166 1797506631787,4,38,EV,PARKED,x_usteps=98160,x_mm=61.3500,MSCNT=72,mscnt_sign=-1,why=registration
+2026-12-17 12:24:09.166 1797506631787,4,39,EV,SEQ_END,HOME,done,98160
+2026-12-17 12:24:09.166 1797506631787,4,40,EV,SEQ_BEGIN,CENTRE
+2026-12-17 12:24:09.166 1797506631787,4,41,EV,SEQ_END,CENTRE,done,98160
+2026-12-17 12:24:09.166 1797506631787,4,42,EV,STATE,from=HOMING,to=RUNIN
+2026-12-17 12:24:09.166 1797506631787,4,43,EV,RUNIN_START,WARMUP,45,3.0,lo_mm=10.000,hi_mm=110.000,cycle=-1
+2026-12-17 12:24:09.166 1797506648996,4,44,STAT,1,16000,840,11,0,0,0,0,0,RUNIN,1,REG_RUNNING,0x000B0000
+2026-12-17 12:24:50.420 # CONTROL,port_lost,read failed: [Errno 6] Device not configured
