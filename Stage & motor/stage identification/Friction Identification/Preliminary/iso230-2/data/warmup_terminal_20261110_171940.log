@@ -1,0 +1,23 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40378a66
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+# BOOT,fw=step_timing_test
+# PINS,step=7,dir=8,en=9,uart_rx=18,uart_tx=17,sw_neg=10,sw_pos=11
+# READY,driver=1,rmt=1,um_per_pulse=0.6250
+
+--- step-timing identification ---
+ driver=1 homed=0  1/16  400 mA  RMT 1000000 Hz
+  h  home          r  timing sequence   d  dump records
+  w  warm-up 5 mm/s  c  shuttle 8 mm/s    g  home+warm+shuttle
+  s  switches      0  release motor     Ctrl+C abort
+> 
+# >>> sent b'h'
+h
+# HOMING,start

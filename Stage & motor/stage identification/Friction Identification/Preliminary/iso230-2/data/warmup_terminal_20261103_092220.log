@@ -1,0 +1,45 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40378a66
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+# BOOT,fw=step_timing_test
+# PINS,step=7,dir=8,en=9,uart_rx=18,uart_tx=17,sw_neg=10,sw_pos=11
+# READY,driver=1,rmt=1,um_per_pulse=0.6250
+
+--- step-timing identification ---
+ driver=1 homed=0  1/16  400 mA  RMT 1000000 Hz
+  h  home          r  timing sequence   d  dump records
+  w  warm-up 5 mm/s  c  shuttle 8 mm/s    g  home+warm+shuttle
+  s  switches      0  release motor     Ctrl+C abort
+> 
+# >>> sent b'h'
+h
+# HOMING,start
+# HOMED,travel_mm=122.7700,lim_mm=2.000..120.770
+
+--- step-timing identification ---
+ driver=1 homed=1  1/16  400 mA  RMT 1000000 Hz
+  h  home          r  timing sequence   d  dump records
+  w  warm-up 5 mm/s  c  shuttle 8 mm/s    g  home+warm+shuttle
+  s  switches      0  release motor     Ctrl+C abort
+> 
+# >>> sent b'w'
+w
+# SHUTTLE_BEGIN,warmup,v_mm_s=5.00,span_mm=118.770
+# press any key to stop (Ctrl+C aborts)
+
+# >>> sent b'x'
+# SHUTTLE_DONE,warmup,cycles=34,elapsed_s=1656.1,mean_cycle_s=47.665,fastest_s=47.665,slowest_s=47.666,achieved_mm_s=4.983,commanded_mm_s=5.00,x_mm=62.620000,aborted=0
+
+--- step-timing identification ---
+ driver=1 homed=1  1/16  400 mA  RMT 1000000 Hz
+  h  home          r  timing sequence   d  dump records
+  w  warm-up 5 mm/s  c  shuttle 8 mm/s    g  home+warm+shuttle
+  s  switches      0  release motor     Ctrl+C abort
+> 

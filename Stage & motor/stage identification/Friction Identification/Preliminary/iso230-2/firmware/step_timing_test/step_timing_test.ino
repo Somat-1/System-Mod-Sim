@@ -110,6 +110,15 @@ constexpr double PRE_MM = 58.35;
 constexpr double XREF_MM = 61.35;
 constexpr double WARMUP_MM_S = 5.0;     // conditioning speed
 constexpr double SHUTTLE_MM_S = 8.0;    // the endurance speed
+constexpr double TRAVERSE_MM_S = 5.0;   // single end-to-end command
+
+// Build with -DAUTO_WARMUP=1 for a board that warms up on its own: from every
+// power-up or reset it homes and shuttles at WARMUP_MM_S with no host
+// attached, so a USB dropout or an unplugged laptop no longer ends the
+// warm-up. Any key still stops it; flashing other firmware replaces it.
+#ifndef AUTO_WARMUP
+#define AUTO_WARMUP 0
+#endif
 
 // ---- buffered records -----------------------------------------------------
 // Nothing is printed during motion. Each record is 32 bytes; 256 of them
@@ -243,6 +252,7 @@ uint32_t emitPulses(uint32_t pulses, bool positive, double v_mm_s,
   uint32_t done = 0;
   while (done < pulses) {
     if (pollStop()) break;
+    const uint32_t n = (uint32_t)min((size_t)(pulses - done), chunk);
     // Stop granularity is one chunk; the soft limits leave 2 mm of room.
     // Only the switch in the direction of travel stops a move. Checking both
     // refused every move off a pressed switch - homing ends on one, so its
@@ -251,11 +261,10 @@ uint32_t emitPulses(uint32_t pulses, bool positive, double v_mm_s,
     if (!seeking && homed) {
       // Block only motion that goes further outside the soft limits: after
       // homing the stage sits on the positive switch, 2 mm past the limit.
-      const int64_t next = posPulses + (positive ? (int64_t)chunk
-                                                 : -(int64_t)chunk);
+      const int64_t next = posPulses + (positive ? (int64_t)n
+                                                 : -(int64_t)n);
       if ((positive && next > limPosPulses) || (!positive && next < limNegPulses)) break;
     }
-    const uint32_t n = (uint32_t)min((size_t)(pulses - done), chunk);
     rmt_symbol_word_t *buf = ringBuf[ringIndex];
     ringIndex = (ringIndex + 1) % RING;
     for (uint32_t k = 0; k < n; ++k) {
@@ -512,6 +521,78 @@ void shuttle(double v_mm_s, const char *label) {
                 v_mm_s, mmOf(posPulses), abortRequested ? 1u : 0u);
 }
 
+/* Home both physical ends, establish the soft limits, move to the negative
+ * soft end, then make one complete traverse to the positive soft end.  This
+ * is deliberately command-only: flashing or resetting never starts motion.
+ */
+void homeAndTraverse() {
+  if (!driverReady || !rmtChannel) {
+    Serial.println("# ERR,motion_not_ready");
+    return;
+  }
+  Serial.println("# HOME_TRAVERSE_BEGIN");
+  if (!homeBoth()) {
+    Serial.println("# HOME_TRAVERSE_FAILED,phase=home");
+    return;
+  }
+
+  abortRequested = false;
+  moveTo(limNegPulses, TRAVERSE_MM_S, ACCEL_MM_S2,
+         "home_traverse", -1, "to_negative_end");
+  if (abortRequested || posPulses != limNegPulses) {
+    Serial.printf("# HOME_TRAVERSE_FAILED,phase=position_start,x_mm=%.6f\n",
+                  mmOf(posPulses));
+    return;
+  }
+
+  Serial.printf("# TRAVERSE_BEGIN,from_mm=%.6f,to_mm=%.6f,v_mm_s=%.2f\n",
+                mmOf(limNegPulses), mmOf(limPosPulses), TRAVERSE_MM_S);
+  moveTo(limPosPulses, TRAVERSE_MM_S, ACCEL_MM_S2,
+         "home_traverse", -1, "negative_to_positive");
+  const bool complete = !abortRequested && posPulses == limPosPulses;
+  Serial.printf("# TRAVERSE_DONE,x_mm=%.6f,complete=%u,aborted=%u\n",
+                mmOf(posPulses), complete ? 1u : 0u,
+                abortRequested ? 1u : 0u);
+}
+
+// Move to one named soft endpoint and remain energised there.
+bool moveToEnd(bool positive) {
+  if (!driverReady || !rmtChannel) {
+    Serial.println("# ERR,motion_not_ready");
+    return false;
+  }
+  if (!homed) {
+    Serial.println("# ERR,not_homed");
+    return false;
+  }
+  abortRequested = false;
+  const int64_t target = positive ? limPosPulses : limNegPulses;
+  const char *name = positive ? "positive" : "negative";
+  Serial.printf("# END_MOVE_BEGIN,end=%s,from_mm=%.6f,to_mm=%.6f,v_mm_s=%.2f\n",
+                name, mmOf(posPulses), mmOf(target), TRAVERSE_MM_S);
+  moveTo(target, TRAVERSE_MM_S, ACCEL_MM_S2, "end_move", -1, name);
+  const bool complete = !abortRequested && posPulses == target;
+  Serial.printf("# END_MOVE_DONE,end=%s,x_mm=%.6f,complete=%u,holding=1\n",
+                name, mmOf(posPulses), complete ? 1u : 0u);
+  return complete;
+}
+
+// Traverse from either soft endpoint to the other and hold there.
+void moveToOppositeEnd() {
+  if (!homed) {
+    Serial.println("# ERR,not_homed");
+    return;
+  }
+  if (posPulses == limNegPulses) {
+    moveToEnd(true);
+  } else if (posPulses == limPosPulses) {
+    moveToEnd(false);
+  } else {
+    Serial.printf("# ERR,not_at_soft_end,x_mm=%.6f,use_n_or_p_first\n",
+                  mmOf(posPulses));
+  }
+}
+
 // ------------------------------------------------------------------- shell
 
 void menu() {
@@ -523,7 +604,12 @@ void menu() {
   Serial.printf (  "  w  warm-up %.0f mm/s  c  shuttle %.0f mm/s    "
                    "g  home+warm+shuttle\n",
                 WARMUP_MM_S, SHUTTLE_MM_S);
-  Serial.println(F("  s  switches      0  release motor     Ctrl+C abort"));
+  Serial.printf (  "  t  home + one end-to-end traverse at %.0f mm/s\n",
+                TRAVERSE_MM_S);
+  Serial.println(F("  n  move to NEG end and hold   p  move to POS end and hold"));
+  Serial.println(F("  e  move to opposite end and hold (must start at an end)"));
+  Serial.println(F("  v  retry driver  s  switches      0  release motor"));
+  Serial.println(F("  Ctrl+C abort"));
   Serial.print(F("> "));
 }
 
@@ -549,6 +635,11 @@ void setup() {
   Serial.printf("# READY,driver=%u,rmt=%u,um_per_pulse=%.4f\n",
                 driverReady ? 1u : 0u, rmtChannel ? 1u : 0u, UM_PER_PULSE);
   menu();
+#if AUTO_WARMUP
+  Serial.println("\n# AUTO_WARMUP,start");
+  if (driverReady && rmtChannel && homeBoth()) shuttle(WARMUP_MM_S, "warmup");
+  menu();
+#endif
 }
 
 void loop() {
@@ -561,6 +652,14 @@ void loop() {
     case 'r': runSequence(); break;
     case 'w': shuttle(WARMUP_MM_S, "warmup"); break;
     case 'c': shuttle(SHUTTLE_MM_S, "shuttle"); break;
+    case 't': homeAndTraverse(); break;
+    case 'n': moveToEnd(false); break;
+    case 'p': moveToEnd(true); break;
+    case 'e': moveToOppositeEnd(); break;
+    case 'v':
+      driverReady = configureDriver();
+      Serial.printf("# DRIVER_RETRY,ready=%u\n", driverReady ? 1u : 0u);
+      break;
     case 'g':
       if (homeBoth()) {
         shuttle(WARMUP_MM_S, "warmup");
