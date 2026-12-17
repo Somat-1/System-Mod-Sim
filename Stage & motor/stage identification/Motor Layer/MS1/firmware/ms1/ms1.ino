@@ -38,6 +38,9 @@
  *   h home, centre, align phase      r run (real; gated)      d dry run
  *   g home + align + real run        f real run, warm-up gate overridden
  *   1/2/3 go to 15/60/105 mm (signal quality check)
+ *   w warm-up shuttle 15 <-> 105 mm at 3 mm/s until w is pressed again; the
+ *     leg in progress is finished, then the stage returns to P2 at 1/256
+ *   c check the MSCNT values TMCStepper misreads (see Ms1Driver)
  *   x register readback   t plan   s status   0 release motor   ? menu
  *   n continue at the HOLD
  * Line commands (end with Enter):
@@ -79,7 +82,31 @@ constexpr uint16_t FLAG_DRV_FAULT = 1u << 3;
 constexpr uint16_t FLAG_MRES_STATE = 1u << 4;     // segment MRES != MRES in force
 
 HardwareSerial TmcSerial(1);
-TMC2209Stepper driver(&TmcSerial, R_SENSE_OHM, DRIVER_ADDRESS);
+// TMCStepper 0.7.3 discards a valid reply whose CRC byte happens to be 0 and
+// returns 0 instead.  For MSCNT that is every read of 102, 503, 645 and 788; it
+// aborted the run of 14 Dec 2026 at row 1271 (MSCNT 102).  The library uses
+// crc == 0 to catch a timeout, for which _sendDatagram returns 0 as a whole, so
+// this override tests for that and accepts a zero CRC.  Every getter uses it.
+class Ms1Driver : public TMC2209Stepper {
+ public:
+  using TMC2209Stepper::TMC2209Stepper;
+
+ protected:
+  uint32_t read(uint8_t addr) override {
+    uint8_t request[4] = {0x05, DRIVER_ADDRESS, addr, 0x00};
+    request[3] = calcCRC(request, 3);
+    for (uint8_t attempt = 0; attempt < 2; ++attempt) {
+      const uint64_t reply = _sendDatagram(request, 3, 5);
+      delay(2);
+      uint8_t bytes[7];
+      for (uint8_t i = 0; i < 7; ++i) bytes[i] = (uint8_t)(reply >> (56 - 8 * i));
+      CRCerror = reply == 0 || calcCRC(bytes, 7) != (uint8_t)reply;
+      if (!CRCerror) return (uint32_t)(reply >> 8);
+    }
+    return 0;
+  }
+};
+Ms1Driver driver(&TmcSerial, R_SENSE_OHM, DRIVER_ADDRESS);
 rmt_channel_handle_t rmtChannel = nullptr;
 rmt_encoder_handle_t rmtEncoder = nullptr;
 rmt_symbol_word_t rmtBuffers[CFG_RMT_RING][CFG_RMT_CHUNK];
@@ -117,6 +144,8 @@ bool checkFault = false;           // MSCNT, MRES, current, table: keep the moto
 bool running = false;
 bool timeLimited = false;
 bool dryRun = false;
+bool warming = false;              // warm-up shuttle running
+bool warmStop = false;             // w pressed again: finish the leg and stop
 bool warmOverride = false;
 bool lastDirPositive = true;
 bool directionKnown = false;
@@ -188,6 +217,7 @@ bool pollAbort() {
       abortRequested = true;
       return true;
     }
+    if (warming && k == 'w') warmStop = true;
   }
   return abortRequested || unsafeFault || checkFault;
 }
@@ -946,6 +976,78 @@ void gotoMm(double mm) {
   }
 }
 
+// Proof on the hardware that the four MSCNT values the library misreads are read
+// correctly: visits each one from P2 (at most 31 um away) and returns to P2.
+void checkMscntReads() {
+  if (!gatesOpen(false) || currentMresCode != 0) return;
+  abortRequested = unsafeFault = checkFault = false;
+  const uint16_t values[] = {102, 503, 645, 788};
+  bool ok = travelTo(CFG_PARK_U, TRANSIT_RATE_U_S);
+  for (const uint16_t v : values) {
+    uint16_t m = 0;
+    const bool moved =
+        ok && travelTo(CFG_PARK_U + sigma * ((int32_t)v - (int32_t)CFG_MSCNT_P2), TRANSIT_RATE_U_S);
+    const bool read = readMscnt(&m);
+    ok = moved && read && m == v && expectedMscnt() == v;
+    Serial.printf("# MSCNT_READ,expected=%u,read=%u,ok=%u\n", v, m, ok);
+  }
+  const bool back = travelTo(CFG_PARK_U, TRANSIT_RATE_U_S);
+  Serial.printf("# MSCNT_CHECK,pass=%u,x_mm=%.6f\n", ok && back, mmOf(positionU));
+}
+
+// Warm-up shuttle, not part of the measurement.  It runs at 1/16 (3 mm/s is
+// 76.8 kHz at 1/256, above the bench limit) between whole millimetres, which lie
+// on the 1/16 grid of the phase-locked frame, so the strict MRES switch applies.
+// MSCNT and DRV_STATUS are checked at rest after every leg.
+constexpr double WARM_V_MM_S = 3.0;
+constexpr double WARM_LO_MM = 15.0;
+constexpr double WARM_HI_MM = 105.0;
+constexpr uint8_t WARM_MRES_CODE = 4;
+constexpr uint32_t WARM_REST_MS = 100;
+
+bool warmLeg(int32_t targetU, uint32_t leg) {
+  const bool arrived = travelTo(targetU, WARM_V_MM_S * USTEP_PER_MM) && waitMs(WARM_REST_MS);
+  uint16_t m = 0;
+  const bool read = readMscnt(&m);
+  const uint32_t drv = readDrvStatus();
+  if (driverStatusFault(drv)) unsafeFault = true;
+  const bool ok = arrived && read && m == expectedMscnt() &&
+                  ((drv >> 16) & 0x1FUL) == currentCs && !unsafeFault;
+  Serial.printf("# WARM,leg=%lu,x_mm=%.6f,mscnt=%u,mscnt_expected=%u,drv=0x%08lX,"
+                "energized_min=%.1f,ok=%u\n",
+                (unsigned long)leg, mmOf(positionU), m, expectedMscnt(), (unsigned long)drv,
+                energizedMin(), ok);
+  return ok;
+}
+
+void runWarmup() {
+  if (!gatesOpen(false)) return;
+  abortRequested = unsafeFault = checkFault = false;
+  warmStop = false;
+  uint32_t chop = 0;
+  uint32_t leg = 0;
+  bool ok = currentMresCode == 0 && travelTo(CFG_PARK_U, TRANSIT_RATE_U_S) &&
+            applyMres(WARM_MRES_CODE, &chop);
+  Serial.printf("# WARM_START,v_mm_s=%.1f,lo_mm=%.1f,hi_mm=%.1f,mres=1/%u,ok=%u\n", WARM_V_MM_S,
+                WARM_LO_MM, WARM_HI_MM, mresOf(currentMresCode), ok);
+  warming = true;
+  bool up = true;
+  while (ok && !warmStop) {
+    ok = warmLeg(ustepsOf(up ? WARM_HI_MM : WARM_LO_MM), ++leg);
+    up = !up;
+  }
+  ok = ok && warmLeg(CFG_PARK_U, ++leg);
+  warming = false;
+  ok = ok && applyMres(0, &chop);
+  // a leg cut short stops without a ramp: the frame is no longer trusted
+  if (!ok) positionArmed = phaseAligned = false;
+  if (unsafeFault) setEnergized(false);
+  Serial.printf("# WARM_DONE,legs=%lu,ok=%u,aborted=%u,unsafe=%u,check_fault=%u,x_mm=%.6f,"
+                "mres=1/%u,motor_energized=%u%s\n",
+                (unsigned long)leg, ok, abortRequested, unsafeFault, checkFault, mmOf(positionU),
+                mresOf(currentMresCode), energized, ok ? "" : ",press=h");
+}
+
 void printMenu() {
   Serial.println();
   Serial.println("--- MS1 motor layer in the stage ---");
@@ -957,6 +1059,7 @@ void printMenu() {
   Serial.println("h  home, centre, align phase    r  run (real, gated)");
   Serial.println("d  home + align + dry run       g  home + align + real run");
   Serial.println("f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm");
+  Serial.println("w  warm-up shuttle 3 mm/s, w again stops    c  MSCNT read check");
   Serial.println("x  register readback  t  plan  s  status  0  release motor");
   Serial.println(":E <min>  :I active|passive  :Q <signal quality note>   (Enter)");
   Serial.print("> ");
@@ -1047,6 +1150,12 @@ void loop() {
       break;
     case '3':
       gotoMm(105.0);
+      break;
+    case 'c':
+      checkMscntReads();
+      break;
+    case 'w':
+      runWarmup();
       break;
     case 'x':
       if (running || currentMresCode != 0) Serial.println("# ERR,reason=only_at_rest_at_1/256");

@@ -1662,3 +1662,4 @@
 2026-12-14 15:38:23.650 x  register readback  t  plan  s  status  0  release motor
 2026-12-14 15:38:23.650 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
 2026-12-14 15:38:24.170 > 
+2026-12-14 16:03:54.051 # CONTROL,port_lost,read failed: [Errno 6] Device not configured

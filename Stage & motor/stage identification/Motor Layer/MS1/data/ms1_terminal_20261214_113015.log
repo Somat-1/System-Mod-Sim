@@ -1,0 +1,475 @@
+2026-12-14 11:30:15.176 # CONTROL,start,port=/dev/cu.usbmodem3101,log=/Users/tomasvalentinas/Documents/System-Mod-Sim/Stage & motor/stage identification/Motor Layer/MS1/data/ms1_terminal_20261214_113015.log
+2026-12-14 11:30:15.178 ESP-ROM:esp32s3-20210327
+2026-12-14 11:30:15.178 Build:Mar 27 2021
+2026-12-14 11:30:15.179 rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+2026-12-14 11:30:15.179 Saved PC:0x40378a66
+2026-12-14 11:30:15.181 SPIWP:0xee
+2026-12-14 11:30:15.181 mode:DIO, clock div:1
+2026-12-14 11:30:15.183 load:0x3fce2820,len:0x10cc
+2026-12-14 11:30:15.185 load:0x403c8700,len:0xc2c
+2026-12-14 11:30:15.188 load:0x403cb700,len:0x30b0
+2026-12-14 11:30:15.196 entry 0x403c88b8
+2026-12-14 11:30:15.582 # BOOT,fw=ms1,config_sha256=4b01b300d6fddf746e918cf76e750cf6e3853874c72e02ca7377287892d62b9b,table_sha256=273c90e61e00db7272f390abef6fc3e793f87e93b6c516aca9ac8cad2bb70e7c
+2026-12-14 11:30:15.825 # REGISTERS,gconf=0x000001C4,chopconf=0x00028055,ihold_irun=0x00000B0B,tpowerdown=0,tpwmthrs=0,tcoolthrs=0,coolconf=0x0000,pwmconf=0xC1090024,ioin=0x21000241,drv_status=0x800B0080,gstat=0x00,ifcnt=38,mscnt=17,mscuract=0x00F6001A
+2026-12-14 11:30:15.825 # REGFIELDS,cs_run=11,cs_actual=11,ihold=11,irun=11,iholddelay=0,tpowerdown=0,en_spreadCycle=1,stealth=0,tpwmthrs=0,intpol=0,I_scale_analog=0,internal_rsense=0,vsense=1,mres=256,toff=5,r_sense_ohm=0.100,i_rms_ma=398,version=0x21
+2026-12-14 11:30:15.825 # REGCHECK,writes_counted=7/7,gconf=1,chopconf=1,version=1,cs_actual=1,spreadcycle=1,no_fault=1,pass=1
+2026-12-14 11:30:15.825 # READY,driver=1,rmt=1,energized=1,segments=1535,planned_min=52.99
+2026-12-14 11:30:15.826 
+2026-12-14 11:30:15.826 --- MS1 motor layer in the stage ---
+2026-12-14 11:30:15.826 driver=1 rmt=1 armed=0 aligned=0 x_mm=60.000000 mres=1/256 cs=11 energized_min=0.0 isolation=unset quality=unset
+2026-12-14 11:30:15.826 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:30:15.826 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:30:15.826 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:30:15.826 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:30:15.826 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:30:16.332 > 
+2026-12-14 11:30:27.478 # >>> h
+2026-12-14 11:30:27.614 # REGISTERS,gconf=0x000001C4,chopconf=0x00028055,ihold_irun=0x00000B0B,tpowerdown=0,tpwmthrs=0,tcoolthrs=0,coolconf=0x0000,pwmconf=0xC1090024,ioin=0x21000240,drv_status=0x800B00C0,gstat=0x00,ifcnt=46,mscnt=17,mscuract=0x00F6001A
+2026-12-14 11:30:27.614 # REGFIELDS,cs_run=11,cs_actual=11,ihold=11,irun=11,iholddelay=0,tpowerdown=0,en_spreadCycle=1,stealth=0,tpwmthrs=0,intpol=0,I_scale_analog=0,internal_rsense=0,vsense=1,mres=256,toff=5,r_sense_ohm=0.100,i_rms_ma=398,version=0x21
+2026-12-14 11:30:27.615 # REGCHECK,writes_counted=7/7,gconf=1,chopconf=1,version=1,cs_actual=1,spreadcycle=1,no_fault=1,pass=1
+2026-12-14 11:34:16.821 # HOMED,travel_mm=122.7244,soft_mm=2.000..120.695
+2026-12-14 11:34:49.213 # CENTRED,x_usteps=1536000,x_mm=60.000000,MSCNT=282,home_neg_MSCNT=882,home_pos_MSCNT=170
+2026-12-14 11:34:49.274 # PHASE_ALIGN,mscnt_at_centre=282,sigma=-1,frame_shift_u=274,frame_shift_um=10.703,mscnt_p2=8,mscnt_p1=696,mscnt_p3=344
+2026-12-14 11:34:49.274 
+2026-12-14 11:34:49.274 --- MS1 motor layer in the stage ---
+2026-12-14 11:34:49.274 driver=1 rmt=1 armed=1 aligned=1 x_mm=60.000000 mres=1/256 cs=11 energized_min=4.6 isolation=unset quality=unset
+2026-12-14 11:34:49.274 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:34:49.274 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:34:49.275 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:34:49.275 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:34:49.275 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:34:49.826 > 
+2026-12-14 11:34:51.665 # >>> s
+2026-12-14 11:34:51.678 # STATUS,x_usteps=1536000,x_mm=60.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:34:51.678 # ENERGIZED,on=1,since_enable_min=4.6,before_boot_min=0,total_min=4.6,required_min=120,warm=0,override=0
+2026-12-14 11:34:51.678 
+2026-12-14 11:34:51.678 --- MS1 motor layer in the stage ---
+2026-12-14 11:34:51.679 driver=1 rmt=1 armed=1 aligned=1 x_mm=60.000000 mres=1/256 cs=11 energized_min=4.6 isolation=unset quality=unset
+2026-12-14 11:34:51.679 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:34:51.679 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:34:51.679 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:34:51.679 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:34:51.679 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:34:52.187 > 
+2026-12-14 11:35:03.903 # >>> s
+2026-12-14 11:35:03.915 # STATUS,x_usteps=1536000,x_mm=60.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:35:03.915 # ENERGIZED,on=1,since_enable_min=4.8,before_boot_min=0,total_min=4.8,required_min=120,warm=0,override=0
+2026-12-14 11:35:03.915 
+2026-12-14 11:35:03.915 --- MS1 motor layer in the stage ---
+2026-12-14 11:35:03.915 driver=1 rmt=1 armed=1 aligned=1 x_mm=60.000000 mres=1/256 cs=11 energized_min=4.8 isolation=unset quality=unset
+2026-12-14 11:35:03.915 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:35:03.915 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:35:03.915 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:35:03.916 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:35:03.916 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:35:04.421 > 
+2026-12-14 11:44:38.416 # >>> s
+2026-12-14 11:44:38.429 # STATUS,x_usteps=1536000,x_mm=60.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:44:38.429 # ENERGIZED,on=1,since_enable_min=14.4,before_boot_min=0,total_min=14.4,required_min=120,warm=0,override=0
+2026-12-14 11:44:38.429 
+2026-12-14 11:44:38.429 --- MS1 motor layer in the stage ---
+2026-12-14 11:44:38.429 driver=1 rmt=1 armed=1 aligned=1 x_mm=60.000000 mres=1/256 cs=11 energized_min=14.4 isolation=unset quality=unset
+2026-12-14 11:44:38.429 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:44:38.429 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:44:38.429 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:44:38.429 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:44:38.429 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:44:38.668 # >>> 3
+2026-12-14 11:44:38.956 > 
+2026-12-14 11:45:23.782 # AT,x_mm=105.000000,ok=1
+2026-12-14 11:45:23.783 
+2026-12-14 11:45:23.783 --- MS1 motor layer in the stage ---
+2026-12-14 11:45:23.783 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=15.1 isolation=unset quality=unset
+2026-12-14 11:45:23.783 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:45:23.783 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:45:23.783 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:45:23.783 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:45:23.783 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:45:23.840 # >>> s
+2026-12-14 11:45:23.853 > # STATUS,x_usteps=2688000,x_mm=105.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x000B0000
+2026-12-14 11:45:23.853 # ENERGIZED,on=1,since_enable_min=15.1,before_boot_min=0,total_min=15.1,required_min=120,warm=0,override=0
+2026-12-14 11:45:23.853 
+2026-12-14 11:45:23.853 --- MS1 motor layer in the stage ---
+2026-12-14 11:45:23.854 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=15.1 isolation=unset quality=unset
+2026-12-14 11:45:23.854 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:45:23.854 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:45:23.854 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:45:23.854 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:45:23.854 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:45:24.021 # >>> 1
+2026-12-14 11:45:24.355 > 
+2026-12-14 11:46:54.224 # AT,x_mm=15.000000,ok=1
+2026-12-14 11:46:54.228 
+2026-12-14 11:46:54.228 --- MS1 motor layer in the stage ---
+2026-12-14 11:46:54.228 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=16.6 isolation=unset quality=unset
+2026-12-14 11:46:54.228 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:46:54.228 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:46:54.228 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:46:54.228 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:46:54.228 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:46:54.400 # >>> s
+2026-12-14 11:46:54.412 > # STATUS,x_usteps=384000,x_mm=15.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:46:54.413 # ENERGIZED,on=1,since_enable_min=16.6,before_boot_min=0,total_min=16.6,required_min=120,warm=0,override=0
+2026-12-14 11:46:54.413 
+2026-12-14 11:46:54.413 --- MS1 motor layer in the stage ---
+2026-12-14 11:46:54.413 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=16.6 isolation=unset quality=unset
+2026-12-14 11:46:54.413 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:46:54.413 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:46:54.413 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:46:54.413 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:46:54.413 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:46:54.630 # >>> 3
+2026-12-14 11:46:54.918 > 
+2026-12-14 11:48:24.833 # AT,x_mm=105.000000,ok=1
+2026-12-14 11:48:24.834 
+2026-12-14 11:48:24.835 --- MS1 motor layer in the stage ---
+2026-12-14 11:48:24.835 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=18.2 isolation=unset quality=unset
+2026-12-14 11:48:24.835 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:48:24.835 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:48:24.835 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:48:24.835 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:48:24.835 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:48:24.949 # >>> s
+2026-12-14 11:48:24.962 > # STATUS,x_usteps=2688000,x_mm=105.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:48:24.962 # ENERGIZED,on=1,since_enable_min=18.2,before_boot_min=0,total_min=18.2,required_min=120,warm=0,override=0
+2026-12-14 11:48:24.962 
+2026-12-14 11:48:24.962 --- MS1 motor layer in the stage ---
+2026-12-14 11:48:24.963 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=18.2 isolation=unset quality=unset
+2026-12-14 11:48:24.963 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:48:24.963 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:48:24.963 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:48:24.963 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:48:24.963 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:48:25.187 # >>> 1
+2026-12-14 11:48:25.471 > 
+2026-12-14 11:49:55.391 # AT,x_mm=15.000000,ok=1
+2026-12-14 11:49:55.392 
+2026-12-14 11:49:55.393 --- MS1 motor layer in the stage ---
+2026-12-14 11:49:55.393 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=19.7 isolation=unset quality=unset
+2026-12-14 11:49:55.393 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:49:55.393 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:49:55.393 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:49:55.393 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:49:55.393 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:49:55.504 # >>> s
+2026-12-14 11:49:55.517 > # STATUS,x_usteps=384000,x_mm=15.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:49:55.518 # ENERGIZED,on=1,since_enable_min=19.7,before_boot_min=0,total_min=19.7,required_min=120,warm=0,override=0
+2026-12-14 11:49:55.518 
+2026-12-14 11:49:55.518 --- MS1 motor layer in the stage ---
+2026-12-14 11:49:55.518 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=19.7 isolation=unset quality=unset
+2026-12-14 11:49:55.518 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:49:55.518 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:49:55.518 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:49:55.518 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:49:55.518 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:49:55.745 # >>> 3
+2026-12-14 11:49:56.021 > 
+2026-12-14 11:51:25.948 # AT,x_mm=105.000000,ok=1
+2026-12-14 11:51:25.949 
+2026-12-14 11:51:25.950 --- MS1 motor layer in the stage ---
+2026-12-14 11:51:25.950 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=21.2 isolation=unset quality=unset
+2026-12-14 11:51:25.950 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:51:25.950 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:51:25.950 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:51:25.950 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:51:25.950 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:51:26.110 # >>> s
+2026-12-14 11:51:26.123 > # STATUS,x_usteps=2688000,x_mm=105.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:51:26.123 # ENERGIZED,on=1,since_enable_min=21.2,before_boot_min=0,total_min=21.2,required_min=120,warm=0,override=0
+2026-12-14 11:51:26.124 
+2026-12-14 11:51:26.124 --- MS1 motor layer in the stage ---
+2026-12-14 11:51:26.124 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=21.2 isolation=unset quality=unset
+2026-12-14 11:51:26.124 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:51:26.124 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:51:26.124 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:51:26.124 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:51:26.124 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:51:26.296 # >>> 1
+2026-12-14 11:51:26.644 > 
+2026-12-14 11:52:56.499 # AT,x_mm=15.000000,ok=1
+2026-12-14 11:52:56.501 
+2026-12-14 11:52:56.501 --- MS1 motor layer in the stage ---
+2026-12-14 11:52:56.501 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=22.7 isolation=unset quality=unset
+2026-12-14 11:52:56.501 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:52:56.501 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:52:56.501 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:52:56.501 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:52:56.501 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:52:56.558 # >>> s
+2026-12-14 11:52:56.571 > # STATUS,x_usteps=384000,x_mm=15.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x000B0000
+2026-12-14 11:52:56.572 # ENERGIZED,on=1,since_enable_min=22.7,before_boot_min=0,total_min=22.7,required_min=120,warm=0,override=0
+2026-12-14 11:52:56.572 
+2026-12-14 11:52:56.572 --- MS1 motor layer in the stage ---
+2026-12-14 11:52:56.572 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=22.7 isolation=unset quality=unset
+2026-12-14 11:52:56.572 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:52:56.572 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:52:56.572 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:52:56.572 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:52:56.572 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:52:56.744 # >>> 3
+2026-12-14 11:52:57.085 > 
+2026-12-14 11:54:26.946 # AT,x_mm=105.000000,ok=1
+2026-12-14 11:54:26.947 
+2026-12-14 11:54:26.947 --- MS1 motor layer in the stage ---
+2026-12-14 11:54:26.947 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=24.2 isolation=unset quality=unset
+2026-12-14 11:54:26.947 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:54:26.947 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:54:26.948 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:54:26.948 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:54:26.948 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:54:27.053 # >>> s
+2026-12-14 11:54:27.067 > # STATUS,x_usteps=2688000,x_mm=105.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:54:27.067 # ENERGIZED,on=1,since_enable_min=24.2,before_boot_min=0,total_min=24.2,required_min=120,warm=0,override=0
+2026-12-14 11:54:27.067 
+2026-12-14 11:54:27.067 --- MS1 motor layer in the stage ---
+2026-12-14 11:54:27.067 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=24.2 isolation=unset quality=unset
+2026-12-14 11:54:27.067 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:54:27.067 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:54:27.067 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:54:27.067 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:54:27.067 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:54:27.297 # >>> 1
+2026-12-14 11:54:27.570 > 
+2026-12-14 11:55:57.500 # AT,x_mm=15.000000,ok=1
+2026-12-14 11:55:57.501 
+2026-12-14 11:55:57.501 --- MS1 motor layer in the stage ---
+2026-12-14 11:55:57.501 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=25.7 isolation=unset quality=unset
+2026-12-14 11:55:57.501 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:55:57.501 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:55:57.501 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:55:57.501 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:55:57.501 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:55:57.671 # >>> s
+2026-12-14 11:55:57.684 > # STATUS,x_usteps=384000,x_mm=15.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:55:57.685 # ENERGIZED,on=1,since_enable_min=25.7,before_boot_min=0,total_min=25.7,required_min=120,warm=0,override=0
+2026-12-14 11:55:57.685 
+2026-12-14 11:55:57.685 --- MS1 motor layer in the stage ---
+2026-12-14 11:55:57.685 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=25.7 isolation=unset quality=unset
+2026-12-14 11:55:57.685 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:55:57.685 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:55:57.685 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:55:57.685 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:55:57.685 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:55:57.853 # >>> 3
+2026-12-14 11:55:58.187 > 
+2026-12-14 11:57:28.098 # AT,x_mm=105.000000,ok=1
+2026-12-14 11:57:28.099 
+2026-12-14 11:57:28.100 --- MS1 motor layer in the stage ---
+2026-12-14 11:57:28.100 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=27.2 isolation=unset quality=unset
+2026-12-14 11:57:28.100 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:57:28.100 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:57:28.100 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:57:28.100 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:57:28.100 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:57:28.218 # >>> s
+2026-12-14 11:57:28.231 > # STATUS,x_usteps=2688000,x_mm=105.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:57:28.231 # ENERGIZED,on=1,since_enable_min=27.2,before_boot_min=0,total_min=27.2,required_min=120,warm=0,override=0
+2026-12-14 11:57:28.231 
+2026-12-14 11:57:28.231 --- MS1 motor layer in the stage ---
+2026-12-14 11:57:28.232 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=27.2 isolation=unset quality=unset
+2026-12-14 11:57:28.232 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:57:28.232 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:57:28.232 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:57:28.232 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:57:28.232 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:57:28.398 # >>> 1
+2026-12-14 11:57:28.748 > 
+2026-12-14 11:58:58.603 # AT,x_mm=15.000000,ok=1
+2026-12-14 11:58:58.604 
+2026-12-14 11:58:58.605 --- MS1 motor layer in the stage ---
+2026-12-14 11:58:58.605 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=28.7 isolation=unset quality=unset
+2026-12-14 11:58:58.605 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:58:58.605 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:58:58.605 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:58:58.605 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:58:58.605 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:58:58.831 # >>> s
+2026-12-14 11:58:58.844 > # STATUS,x_usteps=384000,x_mm=15.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 11:58:58.844 # ENERGIZED,on=1,since_enable_min=28.7,before_boot_min=0,total_min=28.7,required_min=120,warm=0,override=0
+2026-12-14 11:58:58.844 
+2026-12-14 11:58:58.844 --- MS1 motor layer in the stage ---
+2026-12-14 11:58:58.845 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=28.7 isolation=unset quality=unset
+2026-12-14 11:58:58.845 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 11:58:58.845 d  home + align + dry run       g  home + align + real run
+2026-12-14 11:58:58.845 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 11:58:58.845 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 11:58:58.845 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 11:58:59.020 # >>> 3
+2026-12-14 11:58:59.403 > 
+2026-12-14 12:00:29.224 # AT,x_mm=105.000000,ok=1
+2026-12-14 12:00:29.225 
+2026-12-14 12:00:29.225 --- MS1 motor layer in the stage ---
+2026-12-14 12:00:29.225 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=30.2 isolation=unset quality=unset
+2026-12-14 12:00:29.225 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:00:29.225 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:00:29.225 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:00:29.226 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:00:29.226 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:00:29.345 # >>> s
+2026-12-14 12:00:29.358 > # STATUS,x_usteps=2688000,x_mm=105.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 12:00:29.358 # ENERGIZED,on=1,since_enable_min=30.2,before_boot_min=0,total_min=30.2,required_min=120,warm=0,override=0
+2026-12-14 12:00:29.358 
+2026-12-14 12:00:29.358 --- MS1 motor layer in the stage ---
+2026-12-14 12:00:29.358 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=30.2 isolation=unset quality=unset
+2026-12-14 12:00:29.359 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:00:29.359 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:00:29.359 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:00:29.359 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:00:29.359 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:00:29.535 # >>> 1
+2026-12-14 12:00:29.877 > 
+2026-12-14 12:01:59.740 # AT,x_mm=15.000000,ok=1
+2026-12-14 12:01:59.741 
+2026-12-14 12:01:59.741 --- MS1 motor layer in the stage ---
+2026-12-14 12:01:59.741 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=31.7 isolation=unset quality=unset
+2026-12-14 12:01:59.741 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:01:59.741 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:01:59.741 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:01:59.741 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:01:59.741 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:01:59.911 # >>> s
+2026-12-14 12:01:59.924 > # STATUS,x_usteps=384000,x_mm=15.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 12:01:59.924 # ENERGIZED,on=1,since_enable_min=31.7,before_boot_min=0,total_min=31.7,required_min=120,warm=0,override=0
+2026-12-14 12:01:59.924 
+2026-12-14 12:01:59.924 --- MS1 motor layer in the stage ---
+2026-12-14 12:01:59.924 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=31.7 isolation=unset quality=unset
+2026-12-14 12:01:59.925 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:01:59.925 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:01:59.925 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:01:59.925 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:01:59.925 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:02:00.148 # >>> 3
+2026-12-14 12:02:00.438 > 
+2026-12-14 12:03:30.352 # AT,x_mm=105.000000,ok=1
+2026-12-14 12:03:30.356 
+2026-12-14 12:03:30.356 --- MS1 motor layer in the stage ---
+2026-12-14 12:03:30.356 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=33.2 isolation=unset quality=unset
+2026-12-14 12:03:30.356 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:03:30.356 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:03:30.356 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:03:30.356 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:03:30.356 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:03:30.417 # >>> s
+2026-12-14 12:03:30.430 > # STATUS,x_usteps=2688000,x_mm=105.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x000B0000
+2026-12-14 12:03:30.431 # ENERGIZED,on=1,since_enable_min=33.2,before_boot_min=0,total_min=33.2,required_min=120,warm=0,override=0
+2026-12-14 12:03:30.431 
+2026-12-14 12:03:30.431 --- MS1 motor layer in the stage ---
+2026-12-14 12:03:30.431 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=33.2 isolation=unset quality=unset
+2026-12-14 12:03:30.431 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:03:30.431 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:03:30.431 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:03:30.431 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:03:30.431 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:03:30.609 # >>> 1
+2026-12-14 12:03:30.946 > 
+2026-12-14 12:05:00.813 # AT,x_mm=15.000000,ok=1
+2026-12-14 12:05:00.815 
+2026-12-14 12:05:00.815 --- MS1 motor layer in the stage ---
+2026-12-14 12:05:00.815 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=34.8 isolation=unset quality=unset
+2026-12-14 12:05:00.815 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:05:00.815 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:05:00.816 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:05:00.816 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:05:00.816 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:05:01.033 # >>> s
+2026-12-14 12:05:01.046 > # STATUS,x_usteps=384000,x_mm=15.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 12:05:01.046 # ENERGIZED,on=1,since_enable_min=34.8,before_boot_min=0,total_min=34.8,required_min=120,warm=0,override=0
+2026-12-14 12:05:01.047 
+2026-12-14 12:05:01.047 --- MS1 motor layer in the stage ---
+2026-12-14 12:05:01.047 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=34.8 isolation=unset quality=unset
+2026-12-14 12:05:01.047 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:05:01.047 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:05:01.047 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:05:01.047 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:05:01.047 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:05:01.217 # >>> 3
+2026-12-14 12:05:01.548 > 
+2026-12-14 12:06:31.420 # AT,x_mm=105.000000,ok=1
+2026-12-14 12:06:31.421 
+2026-12-14 12:06:31.421 --- MS1 motor layer in the stage ---
+2026-12-14 12:06:31.421 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=36.3 isolation=unset quality=unset
+2026-12-14 12:06:31.421 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:06:31.421 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:06:31.421 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:06:31.421 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:06:31.421 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:06:31.532 # >>> s
+2026-12-14 12:06:31.544 > # STATUS,x_usteps=2688000,x_mm=105.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 12:06:31.545 # ENERGIZED,on=1,since_enable_min=36.3,before_boot_min=0,total_min=36.3,required_min=120,warm=0,override=0
+2026-12-14 12:06:31.545 
+2026-12-14 12:06:31.545 --- MS1 motor layer in the stage ---
+2026-12-14 12:06:31.545 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=36.3 isolation=unset quality=unset
+2026-12-14 12:06:31.545 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:06:31.545 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:06:31.545 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:06:31.545 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:06:31.545 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:06:31.775 # >>> 1
+2026-12-14 12:06:32.068 > 
+2026-12-14 12:08:01.979 # AT,x_mm=15.000000,ok=1
+2026-12-14 12:08:01.981 
+2026-12-14 12:08:01.981 --- MS1 motor layer in the stage ---
+2026-12-14 12:08:01.981 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=37.8 isolation=unset quality=unset
+2026-12-14 12:08:01.981 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:08:01.981 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:08:01.981 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:08:01.981 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:08:01.981 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:08:02.148 # >>> s
+2026-12-14 12:08:02.162 > # STATUS,x_usteps=384000,x_mm=15.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 12:08:02.162 # ENERGIZED,on=1,since_enable_min=37.8,before_boot_min=0,total_min=37.8,required_min=120,warm=0,override=0
+2026-12-14 12:08:02.162 
+2026-12-14 12:08:02.162 --- MS1 motor layer in the stage ---
+2026-12-14 12:08:02.162 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=37.8 isolation=unset quality=unset
+2026-12-14 12:08:02.162 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:08:02.162 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:08:02.162 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:08:02.162 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:08:02.162 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:08:02.326 # >>> 3
+2026-12-14 12:08:02.664 > 
+2026-12-14 12:09:32.530 # AT,x_mm=105.000000,ok=1
+2026-12-14 12:09:32.531 
+2026-12-14 12:09:32.531 --- MS1 motor layer in the stage ---
+2026-12-14 12:09:32.531 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=39.3 isolation=unset quality=unset
+2026-12-14 12:09:32.531 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:09:32.531 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:09:32.531 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:09:32.532 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:09:32.532 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:09:32.643 # >>> s
+2026-12-14 12:09:32.657 > # STATUS,x_usteps=2688000,x_mm=105.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 12:09:32.657 # ENERGIZED,on=1,since_enable_min=39.3,before_boot_min=0,total_min=39.3,required_min=120,warm=0,override=0
+2026-12-14 12:09:32.657 
+2026-12-14 12:09:32.657 --- MS1 motor layer in the stage ---
+2026-12-14 12:09:32.658 driver=1 rmt=1 armed=1 aligned=1 x_mm=105.000000 mres=1/256 cs=11 energized_min=39.3 isolation=unset quality=unset
+2026-12-14 12:09:32.658 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:09:32.658 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:09:32.659 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:09:32.659 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:09:32.659 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:09:32.812 # >>> 1
+2026-12-14 12:09:33.171 > 
+2026-12-14 12:11:03.015 # AT,x_mm=15.000000,ok=1
+2026-12-14 12:11:03.016 
+2026-12-14 12:11:03.016 --- MS1 motor layer in the stage ---
+2026-12-14 12:11:03.016 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=40.8 isolation=unset quality=unset
+2026-12-14 12:11:03.016 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:11:03.016 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:11:03.016 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:11:03.016 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:11:03.016 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:11:03.529 > 
+2026-12-14 12:11:04.087 # >>> s
+2026-12-14 12:11:04.100 # STATUS,x_usteps=384000,x_mm=15.000000,mres=1/256,cs=11,mscnt=8,mscnt_expected=8,sigma=-1,drv=0x800B0000
+2026-12-14 12:11:04.100 # ENERGIZED,on=1,since_enable_min=40.8,before_boot_min=0,total_min=40.8,required_min=120,warm=0,override=0
+2026-12-14 12:11:04.100 
+2026-12-14 12:11:04.100 --- MS1 motor layer in the stage ---
+2026-12-14 12:11:04.101 driver=1 rmt=1 armed=1 aligned=1 x_mm=15.000000 mres=1/256 cs=11 energized_min=40.8 isolation=unset quality=unset
+2026-12-14 12:11:04.101 h  home, centre, align phase    r  run (real, gated)
+2026-12-14 12:11:04.101 d  home + align + dry run       g  home + align + real run
+2026-12-14 12:11:04.101 f  real run, warm-up overridden 1/2/3  go to 15/60/105 mm
+2026-12-14 12:11:04.101 x  register readback  t  plan  s  status  0  release motor
+2026-12-14 12:11:04.101 :E <min>  :I active|passive  :Q <signal quality note>   (Enter)
+2026-12-14 12:11:04.609 > 
+2026-12-14 12:11:06.101 # CONTROL,quit

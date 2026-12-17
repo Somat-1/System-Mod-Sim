@@ -97,9 +97,9 @@ static void wr() { uart(800); ++g_ifcnt; }
 static void rd() { uart(1200); }
 TMC2209Stepper::TMC2209Stepper(Stream *, float, uint8_t) {}
 void TMC2209Stepper::begin() { wr(); g_gconf |= 0xC0; }
-uint32_t TMC2209Stepper::GCONF() { rd(); return g_gconf & 0x3FF; }
+uint32_t TMC2209Stepper::GCONF() { return read(0x00); }
 void TMC2209Stepper::GCONF(uint32_t v) { wr(); g_gconf = v & 0x3FF; }
-uint32_t TMC2209Stepper::CHOPCONF() { rd(); return g_chop; }
+uint32_t TMC2209Stepper::CHOPCONF() { return read(0x6C); }
 void TMC2209Stepper::CHOPCONF(uint32_t v) { wr(); g_chop = v; }
 void TMC2209Stepper::IHOLD_IRUN(uint32_t v) {
   wr();
@@ -110,19 +110,68 @@ void TMC2209Stepper::TPOWERDOWN(uint8_t) { wr(); }
 void TMC2209Stepper::TPWMTHRS(uint32_t) { wr(); }
 void TMC2209Stepper::TCOOLTHRS(uint32_t) { wr(); }
 void TMC2209Stepper::COOLCONF(uint16_t) { wr(); }
-uint8_t TMC2209Stepper::GSTAT() { rd(); return g_gstat; }
+uint8_t TMC2209Stepper::GSTAT() { return (uint8_t)read(0x01); }
 void TMC2209Stepper::GSTAT(uint8_t v) { wr(); g_gstat &= (uint8_t)~v; }
-uint8_t TMC2209Stepper::IFCNT() { rd(); return g_ifcnt; }
-uint32_t TMC2209Stepper::IOIN() { rd(); return (uint32_t)g_version << 24 | 0x40; }
-uint32_t TMC2209Stepper::PWMCONF() { rd(); return g_pwm; }
-uint32_t TMC2209Stepper::DRV_STATUS() { rd(); return (1UL << 31) | ((uint32_t)g_cs << 16); }
-uint16_t TMC2209Stepper::MSCNT() {
-  rd();
+uint8_t TMC2209Stepper::IFCNT() { return (uint8_t)read(0x02); }
+uint32_t TMC2209Stepper::IOIN() { return read(0x06); }
+uint32_t TMC2209Stepper::PWMCONF() { return read(0x70); }
+uint32_t TMC2209Stepper::DRV_STATUS() { return read(0x6F); }
+uint16_t TMC2209Stepper::MSCNT() { return (uint16_t)read(0x6A); }
+static uint16_t simMscnt() {
   const int s = mresStep();
   if (s == 1) return (uint16_t)g_int;
   return (uint16_t)(((g_int / s) * s + s / 2) % 1024);
 }
-uint32_t TMC2209Stepper::MSCURACT() { rd(); return 0x00F700F7; }
+uint32_t TMC2209Stepper::MSCURACT() { return read(0x6B); }
+
+static uint32_t simRegister(uint8_t addr) {
+  switch (addr) {
+    case 0x00: return g_gconf & 0x3FF;
+    case 0x01: return g_gstat;
+    case 0x02: return g_ifcnt;
+    case 0x06: return (uint32_t)g_version << 24 | 0x40;
+    case 0x6A: return simMscnt();
+    case 0x6B: return 0x00F700F7;
+    case 0x6C: return g_chop;
+    case 0x6F: return (1UL << 31) | ((uint32_t)g_cs << 16);
+    case 0x70: return g_pwm;
+    default: return 0;
+  }
+}
+uint8_t TMC2209Stepper::calcCRC(uint8_t d[], uint8_t len) {
+  uint8_t crc = 0;
+  for (uint8_t i = 0; i < len; ++i) {
+    uint8_t b = d[i];
+    for (uint8_t j = 0; j < 8; ++j, b >>= 1)
+      crc = (uint8_t)((crc >> 7) ^ (b & 1) ? (crc << 1) ^ 0x07 : crc << 1);
+  }
+  return crc;
+}
+uint64_t TMC2209Stepper::_sendDatagram(uint8_t d[], const uint8_t, uint16_t) {
+  rd();
+  const uint32_t v = simRegister(d[2]);
+  uint8_t f[8] = {0x05, 0xFF, d[2], (uint8_t)(v >> 24), (uint8_t)(v >> 16), (uint8_t)(v >> 8),
+                  (uint8_t)v, 0};
+  f[7] = calcCRC(f, 7);
+  uint64_t out = 0;
+  for (uint8_t b : f) out = out << 8 | b;
+  return out;
+}
+uint32_t TMC2209Stepper::read(uint8_t addr) {   // TMCStepper 0.7.3, bug included
+  uint8_t d[4] = {0x05, 0, addr, 0};
+  d[3] = calcCRC(d, 3);
+  uint64_t out = 0;
+  for (uint8_t i = 0; i < 2; ++i) {
+    out = _sendDatagram(d, 3, 5);
+    uint8_t f[7];
+    for (uint8_t k = 0; k < 7; ++k) f[k] = (uint8_t)(out >> (56 - 8 * k));
+    const uint8_t crc = calcCRC(f, 7);
+    CRCerror = crc != (uint8_t)out || crc == 0;
+    if (!CRCerror) break;
+    out = 0;
+  }
+  return (uint32_t)(out >> 8);
+}
 
 // ---------------------------------------------------------------- RMT
 esp_err_t rmt_new_tx_channel(const rmt_tx_channel_config_t *, rmt_channel_handle_t *) { return ESP_OK; }

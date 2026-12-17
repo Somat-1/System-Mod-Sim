@@ -23,4 +23,11 @@ class TMC2209Stepper {
   uint32_t DRV_STATUS();
   uint16_t MSCNT();
   uint32_t MSCURACT();
+  bool CRCerror = false;
+
+ protected:
+  // as in the library, including its rejection of a valid reply with CRC 0
+  virtual uint32_t read(uint8_t addr);
+  uint8_t calcCRC(uint8_t datagram[], uint8_t len);
+  uint64_t _sendDatagram(uint8_t datagram[], const uint8_t len, uint16_t timeout);
 };
